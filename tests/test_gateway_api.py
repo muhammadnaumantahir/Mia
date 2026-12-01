@@ -155,6 +155,14 @@ def test_gemini_key_is_saved_to_os_store_and_provider_can_be_removed(tmp_path, m
         )
     )
 
+    unconfirmed = client.post(
+        "/api/gateway/providers/gemini/configure",
+        json={"api_key": "test-gemini-api-key"},
+    )
+    assert unconfirmed.status_code == 422
+    assert "gemini" not in providers.ids()
+    assert not fake_store.values
+
     configured = client.post(
         "/api/gateway/providers/gemini/configure",
         json={"api_key": "test-gemini-api-key", "confirm_free_tier": True},
