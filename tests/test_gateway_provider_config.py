@@ -139,3 +139,13 @@ async def test_discovery_skips_provider_with_rejected_credentials():
     assert [m.provider_id for m in models] == ["good"]
     request = ModelRequest(task_type="chat", prompt="x")
     assert request.task_type == "chat"
+
+
+def test_saved_gemini_key_registers_builtin_provider(env):
+    FakeStore.keys["gemini"] = "test-gemini-api-key"
+    registry = factory.build_default_registry()
+    assert registry.ids() == ("gemini", "ollama")
+    provider = registry.get("gemini")
+    assert provider.provider_id == "gemini"
+    assert provider.api_key == "test-gemini-api-key"
+    assert provider.base_url == "https://generativelanguage.googleapis.com/v1beta/openai"
