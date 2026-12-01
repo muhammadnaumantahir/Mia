@@ -45,6 +45,9 @@ echo Checking Mia's application startup imports...
 ".venv\Scripts\python.exe" -c "import uvicorn; from mia.observatory.api import app; print('Mia application imports successfully.')"
 if errorlevel 1 goto :failed
 
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0scripts\windows\create_shortcut.ps1"
+if errorlevel 1 echo Desktop shortcut could not be created. You can still use Start Mia.bat.
+
 echo.
 echo Mia setup completed.
 echo Double-click "Start Mia.bat" whenever you want to use Mia.
