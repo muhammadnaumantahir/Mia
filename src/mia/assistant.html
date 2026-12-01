@@ -1301,6 +1301,9 @@ $('activateLocalModel').addEventListener('click',async()=>{
 async function refreshProviders(){
  try{const r=await fetch('/api/gateway/providers');const data=await r.json();const online=(data.items||[]).filter(x=>x.status==='online').map(x=>x.provider_id);
   $('providerState').textContent=online.length?'Available: '+online.join(', '):'No AI provider online';
+  const localOnline=(data.items||[]).some(item=>item.provider_id==='ollama'&&item.status==='online');
+  $('localSetup').hidden=localOnline;
+  if(!localOnline)setLocalSetupStatus('Connect Ollama to use a local model. Your conversations can stay on this computer.');
  }catch(e){$('providerState').textContent='AI status unavailable';}
  try{
   const r=await fetch('/api/gateway/usage?days=30');const u=await r.json();
@@ -1448,13 +1451,7 @@ async function submitPrompt(prompt,{voiceReply=false}={}){
   $('send').textContent='Send ↗';
   if(!voiceMode)$('prompt').focus();
   refreshProviders();
-setTimeout(()=>{
- const providerLabel=$('providerState').textContent||'';
- if(providerLabel.includes('No AI provider online')||providerLabel.includes('AI status unavailable')){
-  $('localSetup').hidden=false;
-  setLocalSetupStatus('Connect Ollama to use a local model. Your conversations can stay on this computer.');
- }
-},1200);
+
  }
 }
 $('stopReply').addEventListener('click',()=>{if(chatAbort)chatAbort.abort();});
