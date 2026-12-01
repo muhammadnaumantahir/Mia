@@ -106,11 +106,11 @@ from mia.gateway.model_registry import ModelRegistry, ModelRegistryError
 from mia.gateway.selection import DecisionLog
 from mia.gateway.service import ModelGateway
 from mia.knowledge.document_ingestion import DocumentIngestionError, DocumentIngestor
+from mia.knowledge.file_index import FileIndex, register_file_index_routes
 from mia.life.capture import capture_from_message as capture_curiosity_from_message
 from mia.life.notification_api import register_notification_routes
 from mia.life.notifications import NotificationCenter
 from mia.life.reflect import Reflector
-from mia.knowledge.file_index import FileIndex, register_file_index_routes
 from mia.life.research import (
     MAX_SYNTHESIS_CLAIMS,
     MAX_SYNTHESIS_INPUT_CHARS,
@@ -135,14 +135,14 @@ from mia.life.workflows import (
 from mia.memory import projects as project_workspaces
 from mia.memory.briefing import generate_briefing
 from mia.memory.capture import CaptureService
+from mia.memory.identity import (
+    identity_system_prompt,
+    render_identity_prompt,
+)
 from mia.memory.knowledge_graph import (
     GraphEdgeNotFoundError,
     GraphNodeNotFoundError,
     KnowledgeGraphError,
-)
-from mia.memory.identity import (
-    identity_system_prompt,
-    render_identity_prompt,
 )
 from mia.memory.maintenance import MaintenanceService
 from mia.memory.personal import DuplicateItemError, PersonalItemNotFoundError
@@ -157,15 +157,15 @@ from mia.observatory.trend_view import build_trend_view
 from mia.security.capabilities import bind_route_capabilities
 from mia.security.companion_api import register_companion_routes
 from mia.security.local_guard import LoopbackGuard
-from mia.security.pairing import DeviceConfinementGuard, PairingService
 from mia.security.owner_auth import (
     COOKIE_NAME as OWNER_AUTH_COOKIE,
+    CURRENT_OWNER_SESSION,
     OwnerAuthError,
     OwnerAuthGuard,
     OwnerAuthService,
-    CURRENT_OWNER_SESSION,
     _origin as validate_owner_origin,
 )
+from mia.security.pairing import DeviceConfinementGuard, PairingService
 from mia.security.sync import CompanionSyncStore
 from mia.voice.action_readback import describe_action
 from mia.voice.stt import FasterWhisperTranscriber, SpeechToTextProvider, normalize_stt_language
