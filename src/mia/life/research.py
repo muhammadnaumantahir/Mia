@@ -36,7 +36,7 @@ from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, ConfigDict, Field
 
 from mia.computer.control import AutomationStopped
-from mia.life.web import FetchedPage, FetchError, HttpxFetcher, extract_text
+from mia.life.web import FetchedPage, FetchError, HttpxFetcher, extract_text, normalise_research_url
 
 MAX_URLS = 5
 MAX_QUOTE = 500
