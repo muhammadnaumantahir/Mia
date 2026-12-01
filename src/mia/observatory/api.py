@@ -96,13 +96,13 @@ from mia.gateway.contracts import (
 )
 from mia.gateway.credentials import CredentialStore, CredentialStoreUnavailable
 from mia.gateway.escalation import policy_snapshot
-from mia.gateway.gemini import GeminiProvider
 from mia.gateway.factory import (
     apply_daily_cap,
     apply_monthly_cap,
     build_default_registry,
     paid_route_policy,
 )
+from mia.gateway.gemini import GeminiProvider
 from mia.gateway.ledger import UsageLedger
 from mia.gateway.model_registry import ModelRegistry, ModelRegistryError
 from mia.gateway.selection import DecisionLog
