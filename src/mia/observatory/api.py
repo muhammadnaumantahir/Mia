@@ -1540,13 +1540,24 @@ def create_app(
             ]
         })
 
-    workflow_brain_capabilities = frozenset({
+    # The Brain tool registry is assembled before the workflow engine below.
+    # Keep the schema allowlist static, then intersect with live handlers only when
+    # a tool is invoked (after create_app has finished wiring the engine).
+    workflow_brain_capability_allowlist = frozenset({
         "personal.add", "personal.list", "personal.complete", "notify.submit",
-    }) & frozenset(workflow_engine.handlers)
+    })
+
+    def available_workflow_brain_capabilities() -> frozenset[str]:
+        if workflow_engine is None:
+            return frozenset()
+        return workflow_brain_capability_allowlist & frozenset(workflow_engine.handlers)
 
     async def tool_workflow_preview(args: dict[str, Any]) -> ToolResult:
         steps = args["steps"]
-        if any(step.get("capability") not in workflow_brain_capabilities for step in steps):
+        if any(
+            step.get("capability") not in available_workflow_brain_capabilities()
+            for step in steps
+        ):
             return ToolResult({
                 "ok": False, "error": "Brain can plan only the approved internal workflow handlers.",
                 "error_type": "PermissionError",
@@ -1583,7 +1594,10 @@ def create_app(
             return ToolResult({
                 "ok": False, "error": "Unknown workflow ID.", "error_type": "KeyError",
             })
-        if any(step["capability"] not in workflow_brain_capabilities for step in task["steps"]):
+        if any(
+            step["capability"] not in available_workflow_brain_capabilities()
+            for step in task["steps"]
+        ):
             return ToolResult({
                 "ok": False,
                 "error": "This workflow contains a capability that Brain is not allowed to execute.",
@@ -1836,7 +1850,10 @@ def create_app(
                 "items": {
                     "type": "object",
                     "properties": {
-                        "capability": {"type": "string", "enum": sorted(workflow_brain_capabilities)},
+                        "capability": {
+                            "type": "string",
+                            "enum": sorted(workflow_brain_capability_allowlist),
+                        },
                         "args": {"type": "object"},
                         "description": {"type": "string", "maxLength": 200},
                     },
