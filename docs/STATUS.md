@@ -698,3 +698,15 @@ Added a source-backed owner/device identity and remote trust model. It documents
 Resumed the cross-adapter security handoff work. Expanded `tests/test_route_capabilities.py` so every declared `SAFETY_CONTROL` rule is asserted to remain un-gated (`ALWAYS_ALLOWED` or `NONE`), and added explicit reachability checks for critical stop, pause, cancel, logout and revocation routes across computer, life, autonomy, voice, workflows, browser and companion administration. Removed a duplicated workflow assertion. Source commit: `6377384f0e9c64d271dc2ef11af12bb76e3cc01a`.
 
 **Verification truth:** this was a remote GitHub edit; Python tests, static checks and Code Graph refresh were not run in this session. The test is committed but not reported as passing. MIA-COMP-11 remains IN_PROGRESS. Focused security suites, full pytest/ruff, Code Graph refresh from a local checkout and the real Windows/passkey/DPAPI/Task Scheduler/stop-all owner drill remain outstanding.
+
+
+## Frozen product scope and first implementation slices (2026-12-01)
+
+The owner approved the **full Mia product scope**, with advanced capabilities retained in the roadmap and delivered in stages. The canonical contract is [PRODUCT_SCOPE.md](PRODUCT_SCOPE.md). The main experience is required to be simple and Jarvis-like, while advanced controls remain available but collapsed by default.
+
+- **Assistant UI:** committed a conversation-first simplification in `src/mia/assistant.html`. The primary navigation is reduced to New conversation; technical routes are grouped under Advanced; memory administration/cleanup, inbox/notifications, advanced voice engine/wake settings and per-message controls are placed behind collapsed disclosures. Existing routes, control IDs and the main voice start/stop control are retained. Added `tests/test_product_scope_ui.py`. Browser/CI verification is pending; this is not yet owner-accepted visual QA.
+- **Windows onboarding:** added `Install Mia.bat`, `Start Mia.bat`, `Stop Mia.bat` and PowerShell helpers under `scripts/windows/`. The initial installer requires exactly Python 3.14.10, creates a project-local virtual environment, installs core/gateway/credentials/monitoring dependencies, and prepares default config. It is an initial bootstrap slice, not yet the complete first-run wizard/desktop shortcut/release installer. Clean Windows execution and real process stop are OWNER_VERIFICATION_REQUIRED.
+- **Python compatibility:** CI matrix now includes Python 3.14.10 alongside 3.13 so compatibility failures become visible. Do not claim 3.14.10 support until those jobs pass and a clean Windows install/start/stop is verified.
+- **Next work:** finish the conversation-first M1 traceability and integration gaps from the live task board, complete browser verification of the simplified page, and harden the Windows onboarding flow (port conflicts, startup failure visibility, model selection and optional capability installation).
+
+No full product milestone is declared complete by these changes.
