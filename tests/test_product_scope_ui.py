@@ -48,7 +48,7 @@ def test_first_run_local_ai_setup_uses_existing_gateway_and_never_enables_paid_i
 
 
 def test_gemini_free_tier_setup_is_optional_and_keeps_key_out_of_files():
-    source = (ROOT / "src" / "mia" / "gateway" / "dashboard.html").read_text(encoding="utf-8")
+    source = (SOURCE.parent / "gateway" / "dashboard.html").read_text(encoding="utf-8")
     assert "https://aistudio.google.com/app/apikey" in source
     assert "/api/gateway/providers/gemini/configure" in source
     assert "password" in source
