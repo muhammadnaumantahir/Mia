@@ -591,9 +591,11 @@ def register_workflow_routes(app: FastAPI, engine: WorkflowEngine, record: Calla
     def cancel(workflow_id: str) -> dict[str, Any]:
         try:
             engine.cancel(workflow_id)
+            # Cancellation may complete immediately when a workflow is waiting
+            # for approval; report the persisted state rather than a generic request.
+            return {"status": engine.get_task(workflow_id)["status"]}
         except (KeyError, TaskPlanError) as exc:
             raise error(exc) from exc
-        return {"status": "cancel_requested"}
 
     @app.post(base + "/{workflow_id}/retry-step")
     def retry(workflow_id: str, item: WorkflowRetry) -> dict[str, Any]:
