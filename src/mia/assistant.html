@@ -1251,12 +1251,6 @@ async function refreshLocalModels(){
  localSetupBusy=true;$('checkOllama').disabled=true;$('activateLocalModel').disabled=true;
  $('localModelPicker').hidden=true;setLocalSetupStatus('Checking Ollama and discovering installed models…');
  try{
-  const test=await fetch('/api/gateway/providers/ollama/test',{method:'POST'});
-  const result=await test.json();
-  if(!test.ok||!result.ok){
-   setLocalSetupStatus('Ollama is not ready yet. Install and open Ollama, then choose Check connection again.');
-   return;
-  }
   const refreshed=await fetch('/api/gateway/models/refresh',{method:'POST'});
   const refreshData=await refreshed.json();
   if(!refreshed.ok)throw new Error(refreshData.detail||'Mia could not discover local models.');
