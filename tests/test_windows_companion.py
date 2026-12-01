@@ -9,8 +9,8 @@ import httpx
 import pytest
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
-from mia.companion.agent import CompanionAgent, CompanionAgentError, validate_server_url
 from mia.companion import cli as companion_cli
+from mia.companion.agent import CompanionAgent, CompanionAgentError, validate_server_url
 from mia.companion.dpapi import CompanionSecretProtectionError, WindowsDPAPI
 from mia.companion.identity import CompanionIdentity
 from mia.companion.lifecycle import (
