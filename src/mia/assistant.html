@@ -127,6 +127,9 @@ select{background:#172522;color:#b4c9c1;border:1px solid #2c4840;border-radius:9
 .header-advanced-items{display:grid;gap:7px;position:absolute;right:0;top:calc(100% + 6px);z-index:20;padding:10px;border:1px solid #29463c;background:#0d1917;border-radius:12px;box-shadow:0 14px 30px #0008;min-width:190px}
 .header-advanced{position:relative}
 .voice-action-settings>summary{padding:9px 10px}
+ .voice-action-settings,.message-options{position:relative}
+.voice-indicators{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.voice-actions{flex-wrap:wrap}
 .voice-action-menu{display:grid;gap:8px;position:absolute;right:0;top:calc(100% + 6px);z-index:15;min-width:220px;padding:12px;border:1px solid #29463c;background:#0d1917;border-radius:12px;box-shadow:0 14px 30px #0008}
 .voice-action-menu label{font-size:10px;color:#8fa99e}
 .voice-action-menu select,.voice-action-menu button{width:100%;max-width:none}
@@ -198,26 +201,22 @@ select{background:#172522;color:#b4c9c1;border:1px solid #2c4840;border-radius:9
 </section>
 <form class="composer" id="composer">
  <div class="voice-console">
-  <div class="voice-info"><div class="voice-orb" id="voiceOrb" data-state="idle" aria-hidden="true">♫</div><div class="voice-copy"><strong>Talk with Mia <span class="voice-state" id="voiceState">Off</span></strong><small id="voiceStatus" role="status" aria-live="polite">Voice conversation is off · press Start when you're ready</small></div></div>
-  <div class="voice-actions"><button class="voice-toggle" id="voiceMode" type="button" aria-pressed="false">Start voice</button><details class="advanced-disclosure voice-action-settings"><summary>Voice settings</summary><div class="voice-action-menu"><label for="voiceLanguage">Language</label><select id="voiceLanguage" aria-label="Voice recognition language"><option value="en-US">English</option><option value="ur-PK">Urdu · Pakistan</option><option value="auto">Auto · English + Urdu (local engine)</option></select><button class="voice-preview-button" id="previewVoice" type="button">Test voice</button><button class="voice-preview-button" id="wakeWordMode" type="button" aria-pressed="false" title="Opt-in browser wake phrase mode">Enable Hey Mia</button></div></details></div>
+  <div class="voice-info"><div class="voice-orb" id="voiceOrb" data-state="idle" aria-hidden="true">♫</div><div class="voice-copy"><strong>Talk with Mia <span class="voice-state" id="voiceState">Off</span></strong><small id="voiceStatus" role="status" aria-live="polite">Voice conversation is off · press Start when you're ready</small></div><div class="voice-indicators"><span class="voice-badge" id="voiceMicBadge" data-on="false" role="status">Mic off</span><span class="voice-badge" id="offlineWakeBadge" data-on="false" role="status">Not listening</span></div></div>
+  <div class="voice-actions"><button class="voice-toggle" id="voiceMode" type="button" aria-pressed="false">Start voice</button><button class="voice-small" id="voicePtt" type="button" disabled>Hold to talk</button><button class="voice-small" id="voiceMute" type="button" aria-pressed="false" disabled>Mute mic</button><button class="voice-small danger" id="voiceInterrupt" type="button" hidden>Interrupt (Esc)</button><button class="voice-small danger" id="offlineWakeStop" type="button" hidden>Stop wake word</button><details class="advanced-disclosure voice-action-settings"><summary>Settings</summary><div class="voice-action-menu"><label for="voiceLanguage">Language</label><select id="voiceLanguage" aria-label="Voice recognition language"><option value="en-US">English</option><option value="ur-PK">Urdu · Pakistan</option><option value="auto">Auto · English + Urdu (local engine)</option></select><button class="voice-preview-button" id="previewVoice" type="button">Test voice</button><button class="voice-preview-button" id="wakeWordMode" type="button" aria-pressed="false" title="Opt-in browser wake phrase mode">Enable Hey Mia</button></div></details></div>
  </div>
  <details class="advanced-disclosure voice-advanced"><summary>Advanced voice options</summary>
  <div class="voice-controls" id="voiceControls">
-  <span class="voice-badge" id="voiceMicBadge" data-on="false" role="status">Mic off</span>
   <label>Engine <select id="voiceEngine" aria-label="Speech recognition engine"><option value="browser">Browser speech service (online)</option><option value="local">Local Faster-Whisper (offline)</option></select></label>
   <label>Microphone <select id="micDevice" aria-label="Microphone for the local engine and Local record" title="Used by the local engine and Local record. The browser engine always uses the browser's default microphone."><option value="">System default</option></select></label>
   <label>Input <select id="voiceInputMode" aria-label="Voice input mode"><option value="hands-free">Hands-free</option><option value="ptt">Push-to-talk</option></select></label>
-  <button class="voice-small" id="voicePtt" type="button" disabled>Hold to talk</button>
-  <button class="voice-small" id="voiceMute" type="button" aria-pressed="false" disabled>Mute mic</button>
-  <button class="voice-small danger" id="voiceInterrupt" type="button" hidden>Interrupt (Esc)</button>
   <label>Speed <input id="voiceRate" type="range" min="0.7" max="1.5" step="0.05" value="1" aria-label="Speech speed"></label>
   <label>Volume <input id="voiceVolume" type="range" min="0" max="1" step="0.05" value="1" aria-label="Speech volume"></label>
   <label class="voice-check"><input id="voiceBargeIn" type="checkbox"> Interrupt by voice (use headphones)</label>
  </div>
  <div class="voice-preview" id="voicePreview" aria-live="polite"></div>
  <section class="offline-wake" id="offlineWake" aria-labelledby="offlineWakeTitle">
-  <h3 id="offlineWakeTitle">Offline wake word <span class="voice-badge" id="offlineWakeBadge" data-on="false" role="status">Not listening</span></h3>
-  <div class="row"><button class="voice-small" id="offlineWakeStart" type="button" disabled>Listen for wake word</button><button class="voice-small danger" id="offlineWakeStop" type="button" hidden>Stop listening</button></div>
+  <h3 id="offlineWakeTitle">Offline wake word</h3>
+  <div class="row"><button class="voice-small" id="offlineWakeStart" type="button" disabled>Listen for wake word</button></div>
   <p id="offlineWakeNote" role="status" aria-live="polite">Checking the offline wake word…</p>
   <p class="offline-wake-privacy" id="offlineWakePrivacy">A detector on this computer listens for the wake phrase. Nothing listens until you press Listen for wake word. Microphone audio goes only to Mia on this computer, is not stored, and the Mic indicator above stays visible. Press Stop listening at any time.</p>
  </section>
