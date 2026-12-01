@@ -4,6 +4,7 @@ from mia.gateway.contracts import ModelCandidate, ModelRequest
 from mia.gateway.model_registry import ModelRegistry
 from mia.gateway.registry import ProviderRegistry
 from mia.gateway.service import ModelGateway
+import mia.observatory.api as observatory_api
 from mia.observatory.api import create_app
 from mia.observatory.store import ObservatoryStore
 
@@ -129,3 +130,46 @@ def test_gateway_model_controls_reject_unknown_fields_and_invalid_values(tmp_pat
         json={"enabled": False},
     )
     assert missing.status_code == 422
+
+
+def test_gemini_key_is_saved_to_os_store_and_provider_can_be_removed(tmp_path, monkeypatch):
+    class FakeCredentialStore:
+        values = {}
+
+        def set(self, provider_id, secret):
+            self.values[provider_id] = secret
+
+        def delete(self, provider_id):
+            self.values.pop(provider_id, None)
+
+    fake_store = FakeCredentialStore()
+    monkeypatch.setattr(observatory_api, "CredentialStore", lambda: fake_store)
+    providers = ProviderRegistry()
+    providers.register(StubProvider())
+    model_gateway = ModelGateway(providers)
+    client = TestClient(
+        create_app(
+            ObservatoryStore(tmp_path / "gemini.sqlite3"),
+            model_gateway,
+        )
+    )
+
+    configured = client.post(
+        "/api/gateway/providers/gemini/configure",
+        json={"api_key": "test-gemini-api-key"},
+    )
+    assert configured.status_code == 200
+    assert configured.json() == {
+        "provider_id": "gemini",
+        "configured": True,
+        "credential_storage": "os",
+    }
+    assert fake_store.values["gemini"] == "test-gemini-api-key"
+    assert "gemini" in providers.ids()
+    assert "test-gemini-api-key" not in configured.text
+
+    removed = client.delete("/api/gateway/providers/gemini/configure")
+    assert removed.status_code == 200
+    assert removed.json()["configured"] is False
+    assert "gemini" not in providers.ids()
+    assert "gemini" not in fake_store.values
