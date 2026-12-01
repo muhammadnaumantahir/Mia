@@ -17,6 +17,10 @@ class ProviderRegistry:
             raise ValueError(f"provider already registered: {provider_id}")
         self._providers[provider_id] = provider
 
+    def unregister(self, provider_id: str) -> None:
+        """Remove a provider from this process after its credential is revoked."""
+        self._providers.pop(provider_id.strip().lower(), None)
+
     def get(self, provider_id: str) -> ModelProvider:
         try:
             return self._providers[provider_id.strip().lower()]
