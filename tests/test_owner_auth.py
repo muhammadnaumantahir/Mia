@@ -9,7 +9,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from mia.brain.broker import OwnerPermissionEvaluator
-
+from mia.memory.store import MemoryStore
 from mia.observatory.api import create_app
 from mia.observatory.store import ObservatoryStore
 from mia.security.owner_auth import (
@@ -21,7 +21,6 @@ from mia.security.owner_auth import (
     SESSION_TTL_SECONDS,
     _origin,
 )
-from mia.memory.store import MemoryStore
 
 
 class Clock:
