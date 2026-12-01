@@ -193,13 +193,12 @@ select{background:#172522;color:#b4c9c1;border:1px solid #2c4840;border-radius:9
  <div class="life-inbox-list" id="ntfList" aria-live="polite"><div class="life-inbox-empty">Loading notifications…</div></div>
 </section>
 <section class="content">
-<div class="welcome" id="welcome"><div class="orb">✳</div><h1>What can I help with?</h1><p>Talk naturally, ask questions, explore ideas or plan a task. Mia will use an available model that meets the current cost and capability rules.</p>
+<div class="welcome" id="welcome"><div class="orb">✳</div><h1>What can I help with?</h1><p>Talk naturally, ask questions, explore ideas or plan a task. Mia will use an available model that meets the current cost and capability rules.</p></div>
  <section class="local-setup" id="localSetup" aria-labelledby="localSetupTitle" hidden>
   <div class="local-setup-copy"><strong id="localSetupTitle">Connect Mia to your local AI</strong><span id="localSetupStatus" role="status" aria-live="polite">Mia works with Ollama on this computer. No paid API is needed.</span></div>
   <div class="local-setup-actions"><a href="https://ollama.com/download/windows" target="_blank" rel="noopener noreferrer" id="ollamaDownload">Get Ollama</a><button class="voice-small" id="checkOllama" type="button">Check connection</button></div>
   <div class="local-model-picker" id="localModelPicker" hidden><label for="localModelSelect">Choose your installed local model</label><select id="localModelSelect"></select><button class="send" id="activateLocalModel" type="button">Use this model</button></div>
  </section>
-</div>
 <div class="messages" id="messages" aria-live="polite"></div>
 <section class="task-panel" id="taskPanel" hidden aria-label="Task Desk">
  <div class="task-head"><div><h2>Task Desk</h2><p>Review Mia's proposals. Only explicitly approved, registered read-only tools can run here.</p></div><button class="task-button secondary" id="refreshTasks" type="button">↻ Refresh</button></div>
