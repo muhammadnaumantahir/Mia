@@ -6,8 +6,8 @@ Authentication must be implemented before any remote network binding.
 from __future__ import annotations
 
 import ast
-import difflib
 import asyncio
+import difflib
 import hashlib
 import hmac
 import inspect
