@@ -13,10 +13,10 @@ async def test_gemini_discovers_only_published_free_tier_models_as_free():
         return_value=httpx.Response(
             200,
             json={"data": [
-                {"id": "gemini-3.8-flash"},
+                {"id": "models/gemini-3.8-flash"},
                 {"id": "gemini-3.5-flash-lite"},
                 {"id": "gemini-4-argon"},
-                {"id": "gemini-3.6-flash"},
+                {"id": "models/gemini-3.6-flash"},
             ]},
         )
     )
@@ -66,3 +66,6 @@ async def test_gemini_completion_uses_google_openai_compatible_endpoint():
     assert response.content == "Hello from Gemini"
     assert route.calls[0].request.headers["Authorization"] == "Bearer test-gemini-api-key"
     assert route.calls[0].request.url.path.endswith("/chat/completions")
+    assert route.calls[0].request.content is not None
+    import json
+    assert json.loads(route.calls[0].request.content)["model"] == "gemini-3.8-flash"
