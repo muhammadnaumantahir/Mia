@@ -11,10 +11,10 @@
 
 - Added an optional Google Gemini provider through the existing Mia-owned gateway. The AI Gateway page now accepts a Gemini API key and stores it in the OS credential manager; it can also remove the key.
 - The provider uses Google's OpenAI-compatible chat endpoint and is conversation-only (tool calling is disabled).
-- Only the four model IDs listed in `docs/GEMINI_SETUP.md` are exposed; paid-only models are filtered out. The setup requires explicit owner confirmation that the Google AI Studio project is on Free Tier with billing disabled. Mia cannot independently verify Google's project tier or quota.
+- Only the three model IDs listed in `docs/GEMINI_SETUP.md` are exposed; paid-only models are filtered out. The setup requires explicit owner confirmation that the Google AI Studio project is on Free Tier with billing disabled. Mia cannot independently verify Google's project tier or quota.
 - Paid inference remains disabled by default. Google's Free Tier eligibility is project/account-dependent and Google may use Free Tier content to improve its products; private/sensitive prompts should remain on Ollama.
 - Added mocked provider, credential lifecycle, factory and UI contract tests. No live Gemini request has been made because the owner has not supplied/configured a key.
-- CI for the preceding baseline reported 24 failures in both Ubuntu test jobs; many are unrelated existing contract/behavior mismatches and must be triaged before release. Windows job outcomes for that run were not available at the time of this update. Latest CI runs are pending for the Gemini commits.
+- CI for the preceding baseline reported 24 failures in both Ubuntu test jobs; many are unrelated existing contract/behavior mismatches and must be triaged before release. Windows job outcomes for that run were not available at the time of this update. Latest completed CI test jobs show 2,884 passed, 23 failed and 31 skipped on Ubuntu Python 3.13; the failures are in existing workflow, voice, security, and other feature contracts. The Gemini tests are not listed among failures. Windows matrix tests remain under verification.
 - The local first-run Ollama UI contract selector was corrected after its test failed due to an overly strict HTML substring.
 
 ## Owner-confirmed product direction (2026-11-20)
