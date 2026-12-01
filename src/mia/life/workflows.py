@@ -26,7 +26,10 @@ from __future__ import annotations
 
 import asyncio
 import contextvars
+import json
+import re
 from collections.abc import Callable
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Literal
 
@@ -82,6 +85,10 @@ def explicit_workflow_execution_requested(prompt: str) -> bool:
         r"\bremind me\b",
     )
     return any(re.search(pattern, text) for pattern in direct_action)
+
+
+def _now() -> str:
+    return datetime.now(UTC).isoformat()
 
 
 STEP_TIMEOUT_SECONDS = 20.0
