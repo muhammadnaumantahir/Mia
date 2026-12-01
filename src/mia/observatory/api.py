@@ -88,15 +88,15 @@ from mia.evolution.sandbox import (
     SandboxUnavailableError,
 )
 from mia.evolution.sandbox_worker import _all_security_findings
-from mia.gateway.credentials import CredentialStore, CredentialStoreUnavailable
-from mia.gateway.gemini import GeminiProvider
 from mia.gateway.contracts import (
     ModelRequest,
     PermanentProviderError,
     RoutePolicy,
     TransientProviderError,
 )
+from mia.gateway.credentials import CredentialStore, CredentialStoreUnavailable
 from mia.gateway.escalation import policy_snapshot
+from mia.gateway.gemini import GeminiProvider
 from mia.gateway.factory import (
     apply_daily_cap,
     apply_monthly_cap,
