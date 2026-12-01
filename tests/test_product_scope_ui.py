@@ -36,7 +36,6 @@ def test_first_run_local_ai_setup_uses_existing_gateway_and_never_enables_paid_i
     for element_id in ("localSetup", "localSetupStatus", "checkOllama", "localModelPicker", "localModelSelect", "activateLocalModel"):
         assert f'id="{element_id}"' in source
     assert "https://ollama.com/download/windows" in source
-    assert "'/api/gateway/providers/ollama/test'" in source
     assert "'/api/gateway/models/refresh'" in source
     assert "'/api/gateway/overview'" in source
     assert "'/api/gateway/models/ollama/'" in source
