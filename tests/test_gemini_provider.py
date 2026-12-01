@@ -26,7 +26,6 @@ async def test_gemini_discovers_only_published_free_tier_models_as_free():
     assert {model.model_id for model in models} == {
         "gemini-3.8-flash",
         "gemini-3.5-flash-lite",
-        "gemini-4-argon",
         "gemini-3.6-flash",
     }
     assert {model.model_id for model in models if model.free_tier} == {
