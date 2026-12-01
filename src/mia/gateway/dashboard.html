@@ -8,7 +8,7 @@
 :root{color-scheme:dark;--bg:#0b1020;--panel:#131b2e;--panel2:#18233a;--line:#293650;--text:#edf3ff;--muted:#9aabc5;--accent:#83b7ff;--good:#6ed6a5;--warn:#f5c56b;--bad:#ff8585}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 10% 0%,#172b4c 0,transparent 32%),var(--bg);color:var(--text);font:14px/1.5 ui-sans-serif,system-ui,Segoe UI,sans-serif}
 main{max-width:1200px;margin:auto;padding:28px 22px 64px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px}.eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:700}h1{font-size:30px;margin:3px 0 0;letter-spacing:-.03em}.sub{color:var(--muted);margin:6px 0 0}.actions{display:flex;gap:10px;align-items:center}
-button,select{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:8px 11px}button{cursor:pointer}button:hover{border-color:var(--accent)}button:disabled{opacity:.5;cursor:wait}
+button,select,input{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:8px 11px}button{cursor:pointer}button:hover{border-color:var(--accent)}button:disabled{opacity:.5;cursor:wait}
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:16px}.card{background:linear-gradient(145deg,var(--panel),#10182a);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}.metric{font-size:25px;font-weight:700;letter-spacing:-.03em;margin-top:5px}.label{font-size:12px;color:var(--muted)}.section{margin-top:18px}.section-head{display:flex;justify-content:space-between;align-items:center;margin:0 0 10px}.section h2{font-size:16px;margin:0}.muted{color:var(--muted)}.providers{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}.provider{display:flex;align-items:center;justify-content:space-between;gap:8px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--muted);margin-right:7px}.online .dot{background:var(--good)}.offline .dot{background:var(--warn)}.unavailable .dot{background:var(--bad)}
 table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}th{color:var(--muted);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.08em}td small{display:block;color:var(--muted);font-size:11px}.tag{display:inline-block;border:1px solid var(--line);padding:2px 7px;border-radius:999px;color:var(--muted);font-size:11px;margin:2px 3px 2px 0}.model-key{font-weight:650}.controls{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.compact{padding:5px 7px;font-size:12px}.budget-row{display:flex;justify-content:space-between;gap:20px;padding:7px 0;border-bottom:1px solid var(--line)}.status-good{color:var(--good)}.status-warn{color:var(--warn)}.status-bad{color:var(--bad)}.decision{padding:10px 0;border-bottom:1px solid var(--line)}.decision strong{font-size:13px}.decision p{margin:3px 0;color:var(--muted)}.empty{color:var(--muted);padding:14px 0}.notice{color:var(--muted);font-size:12px;margin-top:14px}.error{color:var(--bad);white-space:pre-wrap;margin-top:10px}
 @media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:20px 14px}}@media(max-width:560px){.top{align-items:flex-start;flex-direction:column}.grid{grid-template-columns:1fr 1fr}.metric{font-size:21px}table{min-width:760px}.table-wrap{overflow:auto}}
@@ -38,6 +38,13 @@ table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;p
 <section class="section card">
  <div class="section-head"><h2>Providers</h2><span class="label">Mia-owned provider adapters</span></div>
  <div id="providers" class="providers"><div class="empty">Loading provider status…</div></div>
+</section>
+<section class="section card" aria-labelledby="gemini-title">
+ <div class="section-head"><h2 id="gemini-title">Google Gemini · free-tier testing</h2><span class="tag">Optional cloud provider</span></div>
+ <p class="notice">Create a key in Google AI Studio. Mia stores it in the Windows credential manager, not in project files or the database. Only models on Google's published Free Tier allowlist are eligible; Google must also show Free Tier access for your project. Paid inference remains off.</p>
+ <p><a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer">Create a Gemini API key in Google AI Studio ↗</a></p>
+ <div class="controls"><input id="gemini-api-key" type="password" autocomplete="new-password" spellcheck="false" placeholder="Paste Gemini API key" aria-label="Gemini API key" style="min-width:min(360px,100%);flex:1"><button id="save-gemini-key" type="button">Save key & connect</button><button id="remove-gemini-key" class="compact" type="button">Remove key</button></div>
+ <p id="gemini-key-status" class="notice" role="status" aria-live="polite">No key is displayed or retrieved by this page. Configure a key to enable Gemini.</p>
 </section>
 <section class="section card">
  <div class="section-head"><h2>Model registry</h2><span class="label">Enablement, aliases and routing preference persist across restarts</span></div>
@@ -284,6 +291,29 @@ async function load(){
  catch(e){$('error').textContent=e.message}
  finally{$('refresh').disabled=false}
 }
+$('save-gemini-key').addEventListener('click',async()=>{
+ const button=$('save-gemini-key'),key=$('gemini-api-key').value.trim();
+ if(!key){$('gemini-key-status').textContent='Paste your Gemini API key first.';return}
+ button.disabled=true;$('gemini-key-status').textContent='Saving securely and connecting to Google…';
+ try{
+  const response=await fetch('/api/gateway/providers/gemini/configure',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({api_key:key})});
+  const result=await response.json();if(!response.ok)throw new Error(result.detail||'Could not configure Gemini');
+  $('gemini-api-key').value='';$('gemini-key-status').textContent='Key saved in the OS credential manager. Discovering Gemini models…';
+  await fetch('/api/gateway/models/refresh',{method:'POST'});await load();
+  $('gemini-key-status').textContent='Gemini key saved. Only allowlisted Free Tier models can be routed; confirm your project tier and quota in AI Studio.';
+ }catch(error){$('gemini-key-status').textContent=error.message||'Gemini setup failed.'}
+ finally{button.disabled=false}
+});
+$('remove-gemini-key').addEventListener('click',async()=>{
+ const button=$('remove-gemini-key');button.disabled=true;
+ try{
+  const response=await fetch('/api/gateway/providers/gemini/configure',{method:'DELETE'});
+  const result=await response.json();if(!response.ok)throw new Error(result.detail||'Could not remove Gemini key');
+  $('gemini-api-key').value='';$('gemini-key-status').textContent='Gemini key removed from the OS credential manager.';
+  await load();
+ }catch(error){$('gemini-key-status').textContent=error.message||'Could not remove Gemini key.'}
+ finally{button.disabled=false}
+});
 $('refresh').addEventListener('click',load);
  $('refresh-models').addEventListener('click',async()=>{
   const btn=$('refresh-models');btn.disabled=true;$('error').textContent='';
