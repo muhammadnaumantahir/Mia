@@ -1302,8 +1302,14 @@ async function refreshProviders(){
  try{const r=await fetch('/api/gateway/providers');const data=await r.json();const online=(data.items||[]).filter(x=>x.status==='online').map(x=>x.provider_id);
   $('providerState').textContent=online.length?'Available: '+online.join(', '):'No AI provider online';
   const localOnline=(data.items||[]).some(item=>item.provider_id==='ollama'&&item.status==='online');
-  $('localSetup').hidden=localOnline;
-  if(!localOnline)setLocalSetupStatus('Connect Ollama to use a local model. Your conversations can stay on this computer.');
+  let hasPreferredLocal=false;
+  try{
+   const overviewResponse=await fetch('/api/gateway/overview');
+   const overview=await overviewResponse.json();
+   hasPreferredLocal=overviewResponse.ok&&(overview.models||[]).some(model=>model.provider_id==='ollama'&&model.local&&!model.stale&&model.enabled&&model.preference>0);
+  }catch(e){}
+  $('localSetup').hidden=hasPreferredLocal;
+  if(!hasPreferredLocal)setLocalSetupStatus(localOnline?'Ollama is available. Choose an installed model for Mia, or install one in Ollama first.':'Connect Ollama to use a local model. Your conversations can stay on this computer.');
  }catch(e){$('providerState').textContent='AI status unavailable';$('localSetup').hidden=false;setLocalSetupStatus('Mia could not check the local AI service. Confirm Mia is running, then try again.');}
  try{
   const r=await fetch('/api/gateway/usage?days=30');const u=await r.json();
