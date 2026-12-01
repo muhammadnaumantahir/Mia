@@ -1356,3 +1356,65 @@ def test_bare_stop_cancels_nothing_when_no_action_is_waiting_and_long_sentences_
     ctx.wait("window.__tts.spoken.length>=4")
     assert not [c for c in calls if c[1].endswith("/reject")]
     assert ctx.js("document.querySelectorAll('.approval-card .approve-action').length") == 1
+
+
+def test_first_run_local_ai_picker_discovers_and_saves_an_ollama_model(ctx):
+    page = ctx.page
+    calls = {"refresh": 0, "settings": []}
+
+    def provider_status(route):
+        route.fulfill(
+            status=200,
+            content_type="application/json",
+            body=json.dumps({"items": [{"provider_id": "ollama", "status": "offline"}]}),
+        )
+
+    def model_overview(route):
+        models = []
+        if calls["refresh"]:
+            models = [{
+                "provider_id": "ollama",
+                "model_id": "qwen3:4b",
+                "display_name": "qwen3:4b",
+                "context_window": 8192,
+                "local": True,
+                "stale": False,
+                "enabled": True,
+                "preference": 0,
+            }]
+        route.fulfill(status=200, content_type="application/json", body=json.dumps({"models": models}))
+
+    def discover(route):
+        calls["refresh"] += 1
+        route.fulfill(
+            status=200,
+            content_type="application/json",
+            body=json.dumps({"count": 1, "items": [{"provider_id": "ollama", "model_id": "qwen3:4b"}]}),
+        )
+
+    def save_preference(route):
+        calls["settings"].append(route.request.post_data_json)
+        route.fulfill(
+            status=200,
+            content_type="application/json",
+            body=json.dumps({"provider_id": "ollama", "model_id": "qwen3:4b", "enabled": True, "preference": 10}),
+        )
+
+    page.route("**/api/gateway/providers", provider_status)
+    page.route("**/api/gateway/overview", model_overview)
+    page.route("**/api/gateway/models/refresh", discover)
+    page.route("**/api/gateway/models/ollama/**/settings", save_preference)
+    page.reload()
+
+    page.wait_for_function("!document.getElementById('localSetup').hidden")
+    assert page.is_visible("#localSetup")
+    page.click("#checkOllama")
+    page.wait_for_function("!document.getElementById('localModelPicker').hidden")
+    assert page.locator("#localModelSelect option").count() == 1
+    assert page.locator("#localModelSelect").input_value() == "qwen3:4b"
+
+    page.click("#activateLocalModel")
+    page.wait_for_function("document.getElementById('localSetup').hidden")
+    assert calls["refresh"] == 1
+    assert calls["settings"] == [{"enabled": True, "preference": 10}]
+    assert "Local AI ready" in page.inner_text("#providerState")
