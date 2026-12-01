@@ -710,3 +710,11 @@ The owner approved the **full Mia product scope**, with advanced capabilities re
 - **Next work:** finish the conversation-first M1 traceability and integration gaps from the live task board, complete browser verification of the simplified page, and harden the Windows onboarding flow (port conflicts, startup failure visibility, model selection and optional capability installation).
 
 No full product milestone is declared complete by these changes.
+
+
+## First-run local AI setup (2026-12-01)
+
+- Added a small first-run Ollama connection/model picker to the conversation welcome area. It appears when the assistant cannot see an online provider, and keeps the normal chat screen uncluttered when local AI is already available.
+- The setup flow uses the existing sanitized provider test, model discovery, persistent model registry and owner preference API. It lists only discovered Ollama-local models; choosing one enables it and gives it the highest owner preference. The gateway still enforces request eligibility, privacy, capability and cost rules.
+- The UI links to the official Windows Ollama installer and gives a plain-language message when Ollama is missing or has no installed models. Mia does not download model weights automatically or turn on paid inference.
+- Added a source-contract test. Browser-level first-run testing, a real Ollama connection and the full CI run are still pending.
