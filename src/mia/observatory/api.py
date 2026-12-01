@@ -385,6 +385,7 @@ class ChatInput(BaseModel):
 class GeminiKeyInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
     api_key: str = Field(min_length=10, max_length=512)
+    confirm_free_tier: bool = False
 
 
 class GatewayModelSettingsInput(BaseModel):
@@ -6835,8 +6836,12 @@ def create_app(
         api_key = item.api_key.strip()
         if not api_key:
             raise HTTPException(status_code=422, detail="Gemini API key cannot be empty")
+        if not item.confirm_free_tier:
+            raise HTTPException(status_code=422, detail="Confirm that the Google AI Studio project is on Free Tier with billing disabled")
         try:
-            CredentialStore().set("gemini", api_key)
+            credential_store = CredentialStore()
+            credential_store.set("gemini", api_key)
+            credential_store.set("gemini_free_tier_confirmed", "true")
             model_gateway.providers.unregister("gemini")
             model_gateway.providers.register(GeminiProvider(api_key))
         except CredentialStoreUnavailable as exc:
@@ -6849,7 +6854,9 @@ def create_app(
     def remove_gemini_provider() -> dict[str, Any]:
         """Remove the Gemini key from the OS credential manager and disable the provider."""
         try:
-            CredentialStore().delete("gemini")
+            credential_store = CredentialStore()
+            credential_store.delete("gemini")
+            credential_store.delete("gemini_free_tier_confirmed")
         except CredentialStoreUnavailable as exc:
             raise HTTPException(status_code=503, detail=str(exc)) from exc
         model_gateway.providers.unregister("gemini")
