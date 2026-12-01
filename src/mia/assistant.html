@@ -25,6 +25,14 @@ select{background:#172522;color:#b4c9c1;border:1px solid #2c4840;border-radius:9
 .send{border:0;border-radius:11px;padding:10px 16px;background:linear-gradient(135deg,#47daa1,#15845f);color:#06291e;font-weight:750;font-size:12px;cursor:pointer}.send:disabled{opacity:.5;cursor:wait}
 .send.stop{background:#3a2323;color:#ffc9c9;border:1px solid #7a4040}.send.stop[hidden]{display:none}
 .bottomnote{text-align:center;font-size:10px;color:#627a72;line-height:1.5;margin:14px 0 0}
+.local-setup{margin:22px auto 0;max-width:510px;text-align:left;padding:14px 16px;border:1px solid #315447;border-radius:15px;background:#101f1d;box-shadow:0 12px 32px #0002}
+.local-setup[hidden],.local-model-picker[hidden]{display:none!important}
+.local-setup-copy{display:grid;gap:4px}.local-setup-copy strong{font-size:13px;color:#d8f5e9}.local-setup-copy span{font-size:11px;color:#91a79f;line-height:1.5}
+.local-setup-actions{display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}
+.local-setup-actions a{font-size:11px;color:#9ce7c4;text-decoration:none}.local-setup-actions a:hover{text-decoration:underline}
+.local-model-picker{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid #29463c}
+.local-model-picker label{grid-column:1/-1;font-size:11px;color:#9fb4ad}.local-model-picker select{min-width:0;width:100%;font-size:12px}.local-model-picker button{white-space:nowrap}
+
 .approval-card{border:1px solid #8b7440;background:#211f17;border-radius:14px;padding:13px 15px;margin:8px 0 4px;color:#e9e0c8}
 .approval-card strong{display:block;font-size:13px;color:#f1dfa9}
 .approval-card .approval-detail{display:block;color:#b8ad8b;font-size:11px;line-height:1.5;margin-top:6px;overflow-wrap:anywhere}
@@ -185,7 +193,13 @@ select{background:#172522;color:#b4c9c1;border:1px solid #2c4840;border-radius:9
  <div class="life-inbox-list" id="ntfList" aria-live="polite"><div class="life-inbox-empty">Loading notifications…</div></div>
 </section>
 <section class="content">
-<div class="welcome" id="welcome"><div class="orb">✳</div><h1>What can I help with?</h1><p>Talk naturally, ask questions, explore ideas or plan a task. Mia will use an available model that meets the current cost and capability rules.</p></div>
+<div class="welcome" id="welcome"><div class="orb">✳</div><h1>What can I help with?</h1><p>Talk naturally, ask questions, explore ideas or plan a task. Mia will use an available model that meets the current cost and capability rules.</p>
+ <section class="local-setup" id="localSetup" aria-labelledby="localSetupTitle" hidden>
+  <div class="local-setup-copy"><strong id="localSetupTitle">Connect Mia to your local AI</strong><span id="localSetupStatus" role="status" aria-live="polite">Mia works with Ollama on this computer. No paid API is needed.</span></div>
+  <div class="local-setup-actions"><a href="https://ollama.com/download/windows" target="_blank" rel="noopener noreferrer" id="ollamaDownload">Get Ollama</a><button class="voice-small" id="checkOllama" type="button">Check connection</button></div>
+  <div class="local-model-picker" id="localModelPicker" hidden><label for="localModelSelect">Choose your installed local model</label><select id="localModelSelect"></select><button class="send" id="activateLocalModel" type="button">Use this model</button></div>
+ </section>
+</div>
 <div class="messages" id="messages" aria-live="polite"></div>
 <section class="task-panel" id="taskPanel" hidden aria-label="Task Desk">
  <div class="task-head"><div><h2>Task Desk</h2><p>Review Mia's proposals. Only explicitly approved, registered read-only tools can run here.</p></div><button class="task-button secondary" id="refreshTasks" type="button">↻ Refresh</button></div>
@@ -1230,6 +1244,60 @@ $('mic').addEventListener('click',()=>{
  stopOfflineWake('Offline wake word stopped because Local record started.');
  startRecording();
 });
+let localSetupBusy=false;
+function setLocalSetupStatus(message){$('localSetupStatus').textContent=message;}
+async function refreshLocalModels(){
+ if(localSetupBusy)return;
+ localSetupBusy=true;$('checkOllama').disabled=true;$('activateLocalModel').disabled=true;
+ $('localModelPicker').hidden=true;setLocalSetupStatus('Checking Ollama and discovering installed models…');
+ try{
+  const test=await fetch('/api/gateway/providers/ollama/test',{method:'POST'});
+  const result=await test.json();
+  if(!test.ok||!result.ok){
+   setLocalSetupStatus('Ollama is not ready yet. Install and open Ollama, then choose Check connection again.');
+   return;
+  }
+  const refreshed=await fetch('/api/gateway/models/refresh',{method:'POST'});
+  const refreshData=await refreshed.json();
+  if(!refreshed.ok)throw new Error(refreshData.detail||'Mia could not discover local models.');
+  const overviewResponse=await fetch('/api/gateway/overview');
+  const overview=await overviewResponse.json();
+  if(!overviewResponse.ok)throw new Error(overview.detail||'Mia could not read the model list.');
+  const models=(overview.models||[]).filter(model=>model.provider_id==='ollama'&&model.local&&!model.stale);
+  const select=$('localModelSelect');select.replaceChildren();
+  for(const model of models){
+   const option=document.createElement('option');option.value=model.model_id;
+   option.textContent=model.display_name+' · '+Number(model.context_window||0).toLocaleString()+' context';
+   select.append(option);
+  }
+  if(!models.length){
+   setLocalSetupStatus('Ollama is connected, but no models are installed yet. Open Ollama, download a model, then check again.');
+   return;
+  }
+  const preferred=models.find(model=>model.enabled&&model.preference>0)||models.find(model=>model.enabled)||models[0];
+  select.value=preferred.model_id;
+  $('localModelPicker').hidden=false;
+  setLocalSetupStatus(models.length+' local model'+(models.length===1?' is':'s are')+' available. Choose one for Mia to prefer.');
+ }catch(error){
+  setLocalSetupStatus(error.message||'Could not check the local AI connection. Try again.');
+ }finally{
+  localSetupBusy=false;$('checkOllama').disabled=false;$('activateLocalModel').disabled=false;
+ }
+}
+$('checkOllama').addEventListener('click',refreshLocalModels);
+$('activateLocalModel').addEventListener('click',async()=>{
+ const modelId=$('localModelSelect').value;
+ if(!modelId)return;
+ $('activateLocalModel').disabled=true;setLocalSetupStatus('Saving your preferred local model…');
+ try{
+  const response=await fetch('/api/gateway/models/ollama/'+encodeURIComponent(modelId)+'/settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({enabled:true,preference:10})});
+  const result=await response.json();
+  if(!response.ok)throw new Error(result.detail||'Mia could not save this model preference.');
+  setLocalSetupStatus('Connected. Mia will prefer '+modelId+' when it meets the request and safety requirements.');
+  $('providerState').textContent='Local AI ready · ollama';
+ }catch(error){setLocalSetupStatus(error.message||'Could not save the model preference.');}
+ finally{$('activateLocalModel').disabled=false;}
+});
 async function refreshProviders(){
  try{const r=await fetch('/api/gateway/providers');const data=await r.json();const online=(data.items||[]).filter(x=>x.status==='online').map(x=>x.provider_id);
   $('providerState').textContent=online.length?'Available: '+online.join(', '):'No AI provider online';
@@ -1380,6 +1448,13 @@ async function submitPrompt(prompt,{voiceReply=false}={}){
   $('send').textContent='Send ↗';
   if(!voiceMode)$('prompt').focus();
   refreshProviders();
+setTimeout(()=>{
+ const providerLabel=$('providerState').textContent||'';
+ if(providerLabel.includes('No AI provider online')||providerLabel.includes('AI status unavailable')){
+  $('localSetup').hidden=false;
+  setLocalSetupStatus('Connect Ollama to use a local model. Your conversations can stay on this computer.');
+ }
+},1200);
  }
 }
 $('stopReply').addEventListener('click',()=>{if(chatAbort)chatAbort.abort();});
