@@ -9,7 +9,7 @@ from mia.memory.context import record_in_scope
 from mia.memory.store import MemoryStore, project_key
 from mia.observatory.api import create_app
 from mia.observatory.store import ObservatoryStore
-from tests.test_research import NOW, FakeFetcher, PAGES
+from tests.test_research import NOW, PAGES, FakeFetcher
 
 QUOTE = "The feature is optional and must be enabled when the interpreter is built"
 
