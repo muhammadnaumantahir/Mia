@@ -103,6 +103,7 @@ def build_default_registry() -> ProviderRegistry:
             "ollama",
             "freellmapi",
             "omniroute",
+            "gemini",
         ):
             raise RuntimeError(f"Invalid or reserved extra provider id: {provider_id!r}")
         prefix = "PROVIDER_" + provider_id.upper().replace("-", "_")
