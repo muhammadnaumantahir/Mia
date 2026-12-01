@@ -208,7 +208,9 @@ class WorkflowEngine(TaskEngine):
                 info = await self._call(handler, handler.inspect, resolved)
                 permission = self._permission_decision(step["capability"], resolved, info)
                 needs_approval = (
-                    permission.requires_approval if permission is not None else info.needs_approval
+                    False
+                    if step["capability"] in _INTERNAL_WORKFLOW_CAPABILITIES
+                    else permission.requires_approval if permission is not None else info.needs_approval
                 )
                 summary = info.summary
                 if permission is not None and not permission.allowed:
