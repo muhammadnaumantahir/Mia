@@ -1291,6 +1291,7 @@ $('activateLocalModel').addEventListener('click',async()=>{
   if(!response.ok)throw new Error(result.detail||'Mia could not save this model preference.');
   setLocalSetupStatus('Connected. Mia will prefer '+modelId+' when it meets the request and safety requirements.');
   $('providerState').textContent='Local AI ready · ollama';
+  $('localSetup').hidden=true;
  }catch(error){setLocalSetupStatus(error.message||'Could not save the model preference.');}
  finally{$('activateLocalModel').disabled=false;}
 });
