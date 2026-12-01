@@ -13,7 +13,7 @@ Mia can use Google Gemini as an optional cloud provider while keeping Ollama ava
 
 ## Free-tier and cost safeguards
 
-- Mia currently marks only these model IDs as free-tier eligible: `gemini-3.8-flash`, `gemini-3.6-flash`, `gemini-3.5-flash-lite`, and `gemini-3.1-flash-lite`.
+- Mia currently marks only these model IDs as free-tier eligible: `gemini-3.8-flash`, `gemini-3.6-flash`, and `gemini-3.1-flash-lite`.
 - Models outside the allowlist are not exposed to Mia at all, even if paid routing is enabled elsewhere. The allowlist is intentionally conservative and must be reviewed against [Google's current Gemini API pricing page](https://ai.google.dev/gemini-api/docs/pricing) when models or pricing change.
 - Google's Free Tier is limited to selected models and quota limits. Free-tier availability is project/account-dependent; a valid API key does not guarantee Free Tier access. Mia requires an explicit owner confirmation that the project shows Free Tier and has no billing enabled, but it cannot independently verify Google's billing tier. Confirm the project tier and current limits in AI Studio before testing.
 - Mia keeps `MIA_ALLOW_PAID=false` by default. Models outside Mia's allowlist are not eligible for free routing, and paid fallback is not enabled by this setup. Do not enable billing or paid routing for this test.
