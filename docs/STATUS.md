@@ -689,3 +689,10 @@ Authenticated companion sync is implemented with separate read/write device scop
 ## MIA-COMP-01-IDENTITY — complete (2026-11-25)
 
 Added a source-backed owner/device identity and remote trust model. It documents Ed25519 pairing, device-scoped sessions, scopes, revocation, replay/conflict controls, optional HTTPS-only remote companion access and the no-public-unauthenticated boundary. It clearly states that local owner authentication is not yet implemented and remains COMP-04-OWNER work.
+
+
+## 2026-12-01 — COMP-11 safety-stop regression extension
+
+Resumed the cross-adapter security handoff work. Expanded `tests/test_route_capabilities.py` so every declared `SAFETY_CONTROL` rule is asserted to remain un-gated (`ALWAYS_ALLOWED` or `NONE`), and added explicit reachability checks for critical stop, pause, cancel, logout and revocation routes across computer, life, autonomy, voice, workflows, browser and companion administration. Removed a duplicated workflow assertion. Source commit: `6377384f0e9c64d271dc2ef11af12bb76e3cc01a`.
+
+**Verification truth:** this was a remote GitHub edit; Python tests, static checks and Code Graph refresh were not run in this session. The test is committed but not reported as passing. MIA-COMP-11 remains IN_PROGRESS. Focused security suites, full pytest/ruff, Code Graph refresh from a local checkout and the real Windows/passkey/DPAPI/Task Scheduler/stop-all owner drill remain outstanding.
