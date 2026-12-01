@@ -66,7 +66,8 @@ def test_unclassified_mutating_handler_fails_closed():
     class Route:
         path = "/api/unclassified/write"
         methods = {"POST"}
-        endpoint = lambda _request: {"ok": True}
+        def endpoint(_request):
+            return {"ok": True}
 
     with pytest.raises(CapabilityInventoryError, match="unclassified mutating route"):
         bind_route_capabilities([Route()])
