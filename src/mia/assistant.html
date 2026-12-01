@@ -1265,7 +1265,10 @@ async function refreshLocalModels(){
    select.append(option);
   }
   if(!models.length){
-   setLocalSetupStatus('Ollama is connected, but no models are installed yet. Open Ollama, download a model, then check again.');
+   const providersResponse=await fetch('/api/gateway/providers');
+   const providersData=await providersResponse.json();
+   const ollamaOnline=providersResponse.ok&&(providersData.items||[]).some(item=>item.provider_id==='ollama'&&item.status==='online');
+   setLocalSetupStatus(ollamaOnline?'Ollama is connected, but no models are installed yet. Open Ollama, download a model, then check again.':'Ollama is not responding. Install and open Ollama, then check the connection again.');
    return;
   }
   const preferred=models.find(model=>model.enabled&&model.preference>0)||models.find(model=>model.enabled)||models[0];
@@ -1300,7 +1303,7 @@ async function refreshProviders(){
   try{
    const overviewResponse=await fetch('/api/gateway/overview');
    const overview=await overviewResponse.json();
-   hasPreferredLocal=overviewResponse.ok&&(overview.models||[]).some(model=>model.provider_id==='ollama'&&model.local&&!model.stale&&model.enabled&&model.preference>0);
+   hasPreferredLocal=localOnline&&overviewResponse.ok&&(overview.models||[]).some(model=>model.provider_id==='ollama'&&model.local&&!model.stale&&model.enabled&&model.preference>0);
   }catch(e){}
   $('localSetup').hidden=hasPreferredLocal;
   if(!hasPreferredLocal)setLocalSetupStatus(localOnline?'Ollama is available. Choose an installed model for Mia, or install one in Ollama first.':'Connect Ollama to use a local model. Your conversations can stay on this computer.');
