@@ -24,5 +24,8 @@ def test_voice_and_message_power_controls_are_collapsed_without_removing_functio
     source = SOURCE.read_text(encoding="utf-8")
     assert '<details class="advanced-disclosure voice-advanced">' in source
     assert '<details class="advanced-disclosure message-options">' in source
-    for element_id in ("voiceMode", "voiceLanguage", "voiceEngine", "offlineWakeStart", "mic", "taskType", "useTools", "speakReplies", "voiceChoice"):
+    for element_id in ("voiceMode", "voiceLanguage", "voiceEngine", "offlineWakeStart", "offlineWakeStop", "voiceMicBadge", "offlineWakeBadge", "voiceMute", "voiceInterrupt", "mic", "taskType", "useTools", "speakReplies", "voiceChoice"):
         assert f'id="{element_id}"' in source
+    advanced_voice = source.index('<details class="advanced-disclosure voice-advanced">')
+    for always_visible_id in ("voiceMicBadge", "offlineWakeBadge", "voiceMute", "voiceInterrupt", "offlineWakeStop"):
+        assert source.index(f'id="{always_visible_id}"') < advanced_voice
