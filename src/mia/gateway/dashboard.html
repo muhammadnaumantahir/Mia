@@ -43,6 +43,7 @@ table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;p
  <div class="section-head"><h2 id="gemini-title">Google Gemini · free-tier testing</h2><span class="tag">Optional cloud provider</span></div>
  <p class="notice">Create a key in Google AI Studio. Mia stores it in the Windows credential manager, not in project files or the database. Only models on Google's published Free Tier allowlist are eligible; Google must also show Free Tier access for your project. Paid inference remains off.</p>
  <p><a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer">Create a Gemini API key in Google AI Studio ↗</a></p>
+ <label class="notice" style="display:flex;gap:8px;align-items:center"><input id="gemini-free-confirm" type="checkbox"> I confirm this Google AI Studio project shows Free Tier and has no billing enabled.</label>
  <div class="controls"><input id="gemini-api-key" type="password" autocomplete="new-password" spellcheck="false" placeholder="Paste Gemini API key" aria-label="Gemini API key" style="min-width:min(360px,100%);flex:1"><button id="save-gemini-key" type="button">Save key & connect</button><button id="remove-gemini-key" class="compact" type="button">Remove key</button></div>
  <p id="gemini-key-status" class="notice" role="status" aria-live="polite">No key is displayed or retrieved by this page. Configure a key to enable Gemini.</p>
 </section>
@@ -293,10 +294,11 @@ async function load(){
 }
 $('save-gemini-key').addEventListener('click',async()=>{
  const button=$('save-gemini-key'),key=$('gemini-api-key').value.trim();
+ if(!$('gemini-free-confirm').checked){$('gemini-key-status').textContent='Confirm the project is on Free Tier with billing disabled before saving.';return}
  if(!key){$('gemini-key-status').textContent='Paste your Gemini API key first.';return}
  button.disabled=true;$('gemini-key-status').textContent='Saving securely and connecting to Google…';
  try{
-  const response=await fetch('/api/gateway/providers/gemini/configure',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({api_key:key})});
+  const response=await fetch('/api/gateway/providers/gemini/configure',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({api_key:key,confirm_free_tier:true})});
   const result=await response.json();if(!response.ok)throw new Error(result.detail||'Could not configure Gemini');
   $('gemini-api-key').value='';$('gemini-key-status').textContent='Key saved in the OS credential manager. Discovering Gemini models…';
   await fetch('/api/gateway/models/refresh',{method:'POST'});await load();
