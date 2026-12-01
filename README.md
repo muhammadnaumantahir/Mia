@@ -5,6 +5,7 @@
 **First goal:** the owner can talk naturally with Mia, discuss ideas and personal topics, ask Mia about itself, and continue conversations with reliable memory and context in text and voice. The longer-term destination is a Jarvis-style personal AI operating system that helps with daily life, research, projects and files, controls the computer safely, and improves its own capabilities under governance.
 
 ## Product principles
+- **Free API testing:** Mia supports an optional Google Gemini Free Tier test provider; see [Gemini setup](docs/GEMINI_SETUP.md). Gemini is a cloud service, not open source, and Ollama remains available for local/private use.
 
 - **Conversation first:** complete a genuinely useful, context-aware, voice-enabled companion before expanding computer control.
 - **Free/open-source first:** No paid API, voice service, hosted server, or subscription is required to start the core application.
