@@ -143,6 +143,7 @@ async def test_discovery_skips_provider_with_rejected_credentials():
 
 def test_saved_gemini_key_registers_builtin_provider(env):
     FakeStore.keys["gemini"] = "test-gemini-api-key"
+    FakeStore.keys["gemini_free_tier_confirmed"] = "true"
     registry = factory.build_default_registry()
     assert registry.ids() == ("gemini", "ollama")
     provider = registry.get("gemini")
