@@ -72,7 +72,7 @@ def test_extra_provider_ids_validated_and_registered(env):
     FakeStore.keys["my-llm"] = "k"
     assert factory.build_default_registry().ids() == ("my-llm", "ollama")
 
-    for reserved in ("ollama", "freellmapi", "omniroute"):
+    for reserved in ("ollama", "freellmapi", "omniroute", "gemini"):
         env.setenv("MIA_EXTRA_PROVIDERS", reserved)
         with pytest.raises(RuntimeError, match="reserved"):
             factory.build_default_registry()
