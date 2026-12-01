@@ -1,6 +1,8 @@
 # Mia project status
 
-**Last updated:** 2026-11-26  
+**Frozen product scope (2026-12-01):** The owner approved the full Mia product scope, with advanced capabilities retained in the roadmap and delivered in stages. The canonical scope and acceptance principles are recorded in [PRODUCT_SCOPE.md](PRODUCT_SCOPE.md). The approved UX direction is a simple Jarvis-style conversation-first main screen with technical/advanced controls kept out of the default experience. Windows-first onboarding targets Python 3.14.10, but compatibility is not claimed until clean-install, dependency, test and startup verification pass.
+
+**Last updated:** 2026-12-01  
 **Repository:** muhammadnaumantahir/Mia  
 **Default branch:** main  
 **Overall state:** Active implementation — not release-ready
