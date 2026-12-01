@@ -715,6 +715,6 @@ No full product milestone is declared complete by these changes.
 ## First-run local AI setup (2026-12-01)
 
 - Added a small first-run Ollama connection/model picker to the conversation welcome area. It remains available until an enabled, preferred local Ollama model is configured, including when Ollama is installed but has no model weights yet; it stays hidden once local setup is complete.
-- The setup flow uses the existing sanitized provider test, model discovery, persistent model registry and owner preference API. It lists only discovered Ollama-local models; choosing one enables it and gives it the highest owner preference. The gateway still enforces request eligibility, privacy, capability and cost rules.
+- The setup flow uses a single model-discovery pass, the persistent model registry and owner preference API; it avoids duplicate provider scans. It lists only discovered Ollama-local models; choosing one enables it and gives it the highest owner preference. The gateway still enforces request eligibility, privacy, capability and cost rules.
 - The UI links to the official Windows Ollama installer and gives a plain-language message when Ollama is missing or has no installed models. Mia does not download model weights automatically or turn on paid inference.
 - Added a source-contract test. Browser-level first-run testing, a real Ollama connection and the full CI run are still pending.
