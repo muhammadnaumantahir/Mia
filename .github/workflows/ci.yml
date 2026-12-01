@@ -10,8 +10,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: mia-ci-${{ github.ref }}-${{ github.sha }}
-  cancel-in-progress: false
+  group: mia-ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   test:
