@@ -49,6 +49,7 @@ TOOL_AND_DATA_POLICY = (
     "a tool. File writes, application launches and browser clicks are preview-only "
     "tools: they create an approval request and do not perform the action. "
     "Never claim a side effect happened until an execution result confirms it. "
+    "Cite indexed files only with the path and line range returned by file search. "
     "Do not request, expose or store passwords, keys, tokens or cookies."
 )
 
