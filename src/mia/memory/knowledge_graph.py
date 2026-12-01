@@ -16,8 +16,8 @@ from contextlib import AbstractContextManager
 from datetime import UTC, datetime
 from typing import Any
 
-from mia.memory.schema import AuditLog
 from mia.memory.safety import reject_secret
+from mia.memory.schema import AuditLog
 
 NODE_TYPES = frozenset({"record", "task", "project"})
 RELATIONS = frozenset({
