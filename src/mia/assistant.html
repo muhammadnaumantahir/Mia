@@ -112,13 +112,40 @@ select{background:#172522;color:#b4c9c1;border:1px solid #2c4840;border-radius:9
 .offline-wake .offline-wake-privacy{font-size:9px;color:#71887e}
 @media(max-width:620px){.voice-console{align-items:flex-start;flex-direction:column}.voice-actions{width:100%;justify-content:space-between}.voice-actions select{flex:1;max-width:none}.voice-toggle{flex:1}}
 
+
+/* Frozen product scope: keep everyday conversation clear; expose power tools on demand. */
+.advanced-disclosure{position:relative;color:#b8d2c6;font-size:12px}
+.advanced-disclosure>summary{list-style:none;cursor:pointer;user-select:none;color:#9bb9aa;border:1px solid #29463c;background:#10201c;border-radius:10px;padding:9px 11px;font-size:11px;font-weight:700}
+.advanced-disclosure>summary::-webkit-details-marker{display:none}
+.advanced-disclosure>summary::after{content:"＋";float:right;color:#70c99d;margin-left:12px}
+.advanced-disclosure[open]>summary::after{content:"−"}
+.advanced-nav{margin-top:-12px}
+.advanced-nav>.nav{margin-top:8px}
+.sidebar-advanced{display:grid;gap:12px}
+.sidebar-advanced[open]{max-height:58vh;overflow:auto;padding-right:2px}
+.top-actions{display:flex;align-items:center;gap:9px}
+.header-advanced-items{display:grid;gap:7px;position:absolute;right:0;top:calc(100% + 6px);z-index:20;padding:10px;border:1px solid #29463c;background:#0d1917;border-radius:12px;box-shadow:0 14px 30px #0008;min-width:190px}
+.header-advanced{position:relative}
+.voice-action-settings>summary{padding:9px 10px}
+.voice-action-menu{display:grid;gap:8px;position:absolute;right:0;top:calc(100% + 6px);z-index:15;min-width:220px;padding:12px;border:1px solid #29463c;background:#0d1917;border-radius:12px;box-shadow:0 14px 30px #0008}
+.voice-action-menu label{font-size:10px;color:#8fa99e}
+.voice-action-menu select,.voice-action-menu button{width:100%;max-width:none}
+.voice-advanced{margin:0 4px 10px}
+.voice-advanced[open]{padding:8px 0 0}
+.message-options>summary{padding:10px 12px}
+.message-option-items{display:grid;gap:9px;position:absolute;right:0;bottom:calc(100% + 7px);z-index:20;min-width:220px;padding:12px;border:1px solid #29463c;background:#0d1917;border-radius:12px;box-shadow:0 14px 30px #0008}
+.message-option-items label{font-size:11px;color:#94aaa2;display:flex;align-items:center;gap:6px}
+.message-option-items select{width:100%;max-width:none}
+.composerfoot .actions{align-items:center}
+@media(max-width:800px){.top-actions{gap:6px}.header-advanced-items{right:0}.voice-action-menu{right:0}.message-option-items{right:0}}
 </style></head>
 <body><div class="layout">
 <aside>
 <div class="brand"><div class="logo">M</div><div><strong>Mia</strong><small>Your personal AI</small></div></div>
-<nav class="nav"><a class="active" href="/assistant">✳ <span>New conversation</span></a><a href="/identity">◈ <span>Mia identity</span></a><a href="/companion"><span>▣</span><span>Companion devices</span></a><a href="/owner-auth"><span>♧</span><span>Owner passkey</span></a><button class="nav-button" id="toggleTasks" type="button" aria-controls="taskPanel" aria-expanded="false">☷ <span>Task Desk</span></button><a href="/"><span>◷</span><span>Evolution Observatory</span></a><a href="/code-graph"><span>⌘</span><span>Code Graph</span></a><a href="/knowledge-graph"><span>◉</span><span>Knowledge Graph</span></a></nav>
+<nav class="nav"><a class="active" href="/assistant">✳ <span>New conversation</span></a></nav>
+<details class="advanced-disclosure advanced-nav"><summary>Advanced</summary><nav class="nav"><a href="/identity">◈ <span>Mia identity</span></a><a href="/companion"><span>▣</span><span>Companion devices</span></a><a href="/owner-auth"><span>♧</span><span>Owner passkey</span></a><button class="nav-button" id="toggleTasks" type="button" aria-controls="taskPanel" aria-expanded="false">☷ <span>Task Desk</span></button><a href="/"><span>◷</span><span>Evolution Observatory</span></a><a href="/code-graph"><span>⌘</span><span>Code Graph</span></a><a href="/knowledge-graph"><span>◉</span><span>Knowledge Graph</span></a></nav></details>
 <div class="recent-title">Recent conversations</div><div class="recent-list" id="recentList"><div class="sub">No conversations yet</div></div>
-<div class="memory-panel">
+<details class="advanced-disclosure sidebar-advanced"><summary>Memory & settings</summary><div class="memory-panel">
  <div class="memory-panel-head"><b>Long-term memory</b><button id="refreshMemory" class="memory-refresh" type="button">↻ Refresh</button></div>
  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 8px"><a href="/memory" id="manageMemory" style="font-size:12px">Manage memory →</a><label style="font-size:11px;display:flex;gap:5px;align-items:center;cursor:pointer"><input type="checkbox" id="tempConversation"> Temporary chat</label></div>
  <div id="tempNote" class="sub" style="font-size:11px" hidden>Temporary: Mia saves nothing from this chat.</div>
@@ -130,9 +157,10 @@ select{background:#172522;color:#b4c9c1;border:1px solid #2c4840;border-radius:9
 </div>
 <div class="sidecard"><b>Memory cleanup</b><p>Preview, then delete, conversations and saved knowledge not updated for a number of days.</p><div style="display:flex;gap:6px;align-items:center;margin-top:8px"><input id="purgeDays" type="number" min="1" max="36500" value="90" aria-label="Older than days" style="width:64px"><span style="font-size:11px">days</span><button id="purgePreview" type="button" class="send" style="padding:4px 10px">Preview</button></div><div id="purgeResult" style="font-size:11px;margin-top:8px"></div><button id="purgeConfirm" type="button" class="send" hidden style="margin-top:6px;padding:4px 10px;background:#5a2a2a;color:#ffd2d2">Delete previewed items</button></div>
 <div class="sidecard"><b>Local-first by design</b><p>Mia tries local models first. Cloud providers are optional, and paid routing remains disabled unless you explicitly configure it.</p></div>
+</details>
 </aside>
 <main>
-<header class="top"><div class="context">Personal assistant <span style="color:#527d6c">/</span> Conversation</div><div style="display:flex;align-items:center;gap:9px"><button class="life-inbox-toggle" id="ntfToggle" type="button" aria-expanded="false" aria-controls="ntfPanel">Notifications <span class="life-inbox-count" id="ntfCount" aria-label="Loading notifications">…</span></button><button class="life-inbox-toggle" id="lifeInboxToggle" type="button" aria-expanded="false" aria-controls="lifeInboxPanel">Mia Inbox <span class="life-inbox-count" id="lifeInboxCount">…</span></button><div class="state" id="providerState">Checking AI providers…</div></div></header>
+<header class="top"><div class="context">Personal assistant <span style="color:#527d6c">/</span> Conversation</div><div class="top-actions"><div class="state" id="providerState">Checking AI providers…</div><details class="advanced-disclosure header-advanced"><summary>Inbox</summary><div class="header-advanced-items"><button class="life-inbox-toggle" id="ntfToggle" type="button" aria-expanded="false" aria-controls="ntfPanel">Notifications <span class="life-inbox-count" id="ntfCount" aria-label="Loading notifications">…</span></button><button class="life-inbox-toggle" id="lifeInboxToggle" type="button" aria-expanded="false" aria-controls="lifeInboxPanel">Mia Inbox <span class="life-inbox-count" id="lifeInboxCount">…</span></button></div></details></div></header>
 <section class="life-inbox-panel" id="lifeInboxPanel" hidden aria-label="Mia inbox">
  <div class="life-inbox-head"><div><strong>Mia's proactive inbox</strong><small>Owner-controlled messages based on Mia's journal, with source references. No push notifications are sent.</small></div><div style="display:flex;gap:7px"><button class="memory-refresh" id="refreshLifeInbox" type="button">↻ Refresh</button><button class="memory-refresh" id="closeLifeInbox" type="button" aria-label="Close inbox">Close</button></div></div>
  <div class="life-inbox-list" id="lifeInboxMessages" aria-live="polite"><div class="life-inbox-empty">Loading inbox…</div></div>
@@ -171,8 +199,9 @@ select{background:#172522;color:#b4c9c1;border:1px solid #2c4840;border-radius:9
 <form class="composer" id="composer">
  <div class="voice-console">
   <div class="voice-info"><div class="voice-orb" id="voiceOrb" data-state="idle" aria-hidden="true">♫</div><div class="voice-copy"><strong>Talk with Mia <span class="voice-state" id="voiceState">Off</span></strong><small id="voiceStatus" role="status" aria-live="polite">Voice conversation is off · press Start when you're ready</small></div></div>
-  <div class="voice-actions"><select id="voiceLanguage" aria-label="Voice recognition language"><option value="en-US">English</option><option value="ur-PK">Urdu · Pakistan</option><option value="auto">Auto · English + Urdu (local engine)</option></select><button class="voice-preview-button" id="previewVoice" type="button">Test voice</button><button class="voice-toggle" id="voiceMode" type="button" aria-pressed="false">Start voice</button><button class="voice-preview-button" id="wakeWordMode" type="button" aria-pressed="false" title="Opt-in browser wake phrase mode">Enable Hey Mia</button></div>
+  <div class="voice-actions"><button class="voice-toggle" id="voiceMode" type="button" aria-pressed="false">Start voice</button><details class="advanced-disclosure voice-action-settings"><summary>Voice settings</summary><div class="voice-action-menu"><label for="voiceLanguage">Language</label><select id="voiceLanguage" aria-label="Voice recognition language"><option value="en-US">English</option><option value="ur-PK">Urdu · Pakistan</option><option value="auto">Auto · English + Urdu (local engine)</option></select><button class="voice-preview-button" id="previewVoice" type="button">Test voice</button><button class="voice-preview-button" id="wakeWordMode" type="button" aria-pressed="false" title="Opt-in browser wake phrase mode">Enable Hey Mia</button></div></details></div>
  </div>
+ <details class="advanced-disclosure voice-advanced"><summary>Advanced voice options</summary>
  <div class="voice-controls" id="voiceControls">
   <span class="voice-badge" id="voiceMicBadge" data-on="false" role="status">Mic off</span>
   <label>Engine <select id="voiceEngine" aria-label="Speech recognition engine"><option value="browser">Browser speech service (online)</option><option value="local">Local Faster-Whisper (offline)</option></select></label>
@@ -193,8 +222,9 @@ select{background:#172522;color:#b4c9c1;border:1px solid #2c4840;border-radius:9
   <p class="offline-wake-privacy" id="offlineWakePrivacy">A detector on this computer listens for the wake phrase. Nothing listens until you press Listen for wake word. Microphone audio goes only to Mia on this computer, is not stored, and the Mic indicator above stays visible. Press Stop listening at any time.</p>
  </section>
  <p class="voice-privacy">Browser engine: recognition uses your browser's speech service and may require internet; the browser may process microphone audio outside Mia. Local engine: audio is transcribed on this computer by Faster-Whisper (optional voice extra) and is not stored. The microphone starts only after you press Start voice, Enable Hey Mia, or hold the talk button in push-to-talk, and is released when the session ends. Hey Mia is an explicit opt-in browser wake phrase; browser recognition stays active while armed, the Mic on indicator remains visible, and Stop voice or Mute mic stops listening. The Microphone choice applies to the local engine and Local record; the browser engine uses the browser's default microphone. Esc or Interrupt stops Mia speaking.</p>
+</details>
  <textarea id="prompt" rows="2" placeholder="Message Mia… (English or Roman Urdu)" aria-label="Message Mia"></textarea>
-<div class="composerfoot"><div class="hint" id="hint" role="status" aria-live="polite">Enter to send · Shift + Enter for a new line</div><div class="actions"><button class="send" id="mic" type="button" aria-pressed="false" title="Record one clip and transcribe locally with Faster-Whisper" style="background:#1c3930;color:#a9ebcb;border:1px solid #356451">Local record</button><select id="taskType" aria-label="Task type"><option value="chat">General</option><option value="reasoning">Reasoning</option><option value="coding">Coding</option><option value="research">Research</option></select><label style="font-size:11px;color:#94aaa2;display:flex;align-items:center;gap:5px"><input id="useTools" type="checkbox" checked> Tools</label><label style="font-size:11px;color:#94aaa2;display:flex;align-items:center;gap:5px"><input id="speakReplies" type="checkbox"> Speak</label><select id="voiceChoice" aria-label="Speech voice" title="Installed browser voices" style="max-width:110px"><option value="">Default voice</option></select><button class="send" id="send" type="submit">Send ↗</button><button class="send stop" id="stopReply" type="button" hidden aria-label="Stop generating this reply (Esc)" title="Stop generating (Esc)">Stop ■</button></div></div>
+<div class="composerfoot"><div class="hint" id="hint" role="status" aria-live="polite">Enter to send · Shift + Enter for a new line</div><div class="actions"><details class="advanced-disclosure message-options"><summary>Options</summary><div class="message-option-items"><button class="send" id="mic" type="button" aria-pressed="false" title="Record one clip and transcribe locally with Faster-Whisper" style="background:#1c3930;color:#a9ebcb;border:1px solid #356451">Local record</button><select id="taskType" aria-label="Task type"><option value="chat">General</option><option value="reasoning">Reasoning</option><option value="coding">Coding</option><option value="research">Research</option></select><label><input id="useTools" type="checkbox" checked> Tools</label><label><input id="speakReplies" type="checkbox"> Speak</label><select id="voiceChoice" aria-label="Speech voice" title="Installed browser voices" style="max-width:110px"><option value="">Default voice</option></select></div></details><button class="send" id="send" type="submit">Send ↗</button><button class="send stop" id="stopReply" type="button" hidden aria-label="Stop generating this reply (Esc)" title="Stop generating (Esc)">Stop ■</button></div></div>
 </form>
 <div class="bottomnote">Voice input can be hands-free or push-to-talk, using the browser speech service or local Faster-Whisper (optional voice extra). Speech output can use offline system voices with the optional TTS extra, or browser voices as fallback.<br>Push-to-talk and model-requested tools are optional per message. File and knowledge contents stay local by default; writes, launches and browser clicks always require an approval card. Hey Mia wake phrase mode is opt-in and uses the browser speech service (not offline local wake-word detection). Optional background dispatch is off by default and limited to owner-approved read-only system checks. Do not send secrets to cloud models.</div>
 </section></main></div>
