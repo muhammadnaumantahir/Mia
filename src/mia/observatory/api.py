@@ -157,14 +157,14 @@ from mia.observatory.trend_view import build_trend_view
 from mia.security.capabilities import bind_route_capabilities
 from mia.security.companion_api import register_companion_routes
 from mia.security.local_guard import LoopbackGuard
+from mia.security.owner_auth import COOKIE_NAME as OWNER_AUTH_COOKIE
 from mia.security.owner_auth import (
-    COOKIE_NAME as OWNER_AUTH_COOKIE,
     CURRENT_OWNER_SESSION,
     OwnerAuthError,
     OwnerAuthGuard,
     OwnerAuthService,
-    _origin as validate_owner_origin,
 )
+from mia.security.owner_auth import _origin as validate_owner_origin
 from mia.security.pairing import DeviceConfinementGuard, PairingService
 from mia.security.sync import CompanionSyncStore
 from mia.voice.action_readback import describe_action
