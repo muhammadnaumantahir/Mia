@@ -46,6 +46,7 @@ from mia.computer.tasks import (
     TaskPlanError,
 )
 
+
 def explicit_workflow_execution_requested(prompt: str) -> bool:
     """Fail closed unless the current user turn clearly asks to execute an action."""
     text = re.sub(r"\s+", " ", str(prompt or "").strip().lower())[:3000]
