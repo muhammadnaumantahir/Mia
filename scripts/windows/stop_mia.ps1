@@ -27,5 +27,17 @@ if ($target.CommandLine -notmatch '(-m\s+mia|mia\.observatory\.api)') {
 }
 
 Stop-Process -Id $targetPid -Force
+$stopped = $false
+for ($attempt = 0; $attempt -lt 10; $attempt++) {
+    Start-Sleep -Milliseconds 300
+    if (-not (Get-Process -Id $targetPid -ErrorAction SilentlyContinue)) {
+        $stopped = $true
+        break
+    }
+}
+if (-not $stopped) {
+    Write-Host "Windows has not confirmed that Mia stopped. Keep the process record for another attempt." -ForegroundColor Red
+    exit 1
+}
 Remove-Item $pidFile -Force
 Write-Host "Mia has been stopped."
