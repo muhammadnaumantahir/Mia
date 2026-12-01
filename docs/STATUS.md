@@ -7,6 +7,16 @@
 **Default branch:** main  
 **Overall state:** Active implementation — not release-ready
 
+## Gemini free-tier test integration (2026-12-01)
+
+- Added an optional Google Gemini provider through the existing Mia-owned gateway. The AI Gateway page now accepts a Gemini API key and stores it in the OS credential manager; it can also remove the key.
+- The provider uses Google's OpenAI-compatible chat endpoint and is conversation-only (tool calling is disabled).
+- Only the four model IDs listed in `docs/GEMINI_SETUP.md` are marked free-tier eligible. This is a conservative code allowlist, not proof of the owner's Google project tier or quota.
+- Paid inference remains disabled by default. Google's Free Tier eligibility is project/account-dependent and Google may use Free Tier content to improve its products; private/sensitive prompts should remain on Ollama.
+- Added mocked provider, credential lifecycle, factory and UI contract tests. No live Gemini request has been made because the owner has not supplied/configured a key.
+- CI for the preceding baseline reported 24 failures in both Ubuntu test jobs; many are unrelated existing contract/behavior mismatches and must be triaged before release. Windows job outcomes for that run were not available at the time of this update. Latest CI runs are pending for the Gemini commits.
+- The local first-run Ollama UI contract selector was corrected after its test failed due to an overly strict HTML substring.
+
 ## Owner-confirmed product direction (2026-11-20)
 
 Mia's **first product goal is natural, intelligent conversation**. The owner wants to be able to talk with Mia about Mia itself, personal topics, ideas and ongoing work, and have Mia understand context and remember previous discussions. Text and voice must share the same identity, memory and AI Brain. The first milestone includes natural multilingual conversation, reliable voice and hands-free/wake-word interaction, accurate self-description, continuity across sessions/providers, reasoning and bounded parallel model evaluation.
