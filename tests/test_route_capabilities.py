@@ -121,4 +121,38 @@ def test_workflow_routes_are_enumerated_and_classified(tmp_path):
     assert classify("POST", "/api/workflows/example/pause").approval is ApprovalClass.ALWAYS_ALLOWED
     assert classify("POST", "/api/workflows/example/cancel").approval is ApprovalClass.ALWAYS_ALLOWED
     assert classify("POST", "/api/workflows/example/reject-step").approval is ApprovalClass.ALWAYS_ALLOWED
-    assert classify("POST", "/api/workflows/example/reject-step").approval is ApprovalClass.ALWAYS_ALLOWED
+
+
+def test_every_safety_control_rule_is_never_approval_gated():
+    for rule in all_rules():
+        if rule.side_effect is SideEffect.SAFETY_CONTROL:
+            assert rule.approval in {
+                ApprovalClass.ALWAYS_ALLOWED,
+                ApprovalClass.NONE,
+            }, f"safety control must remain reachable: {rule.pattern}"
+
+
+def test_critical_stop_and_revocation_routes_remain_reachable():
+    always_allowed = (
+        ("POST", "/api/computer/stop-all"),
+        ("POST", "/api/computer/permissions/revoke-all"),
+        ("POST", "/api/life/emergency-stop"),
+        ("POST", "/api/life/pause"),
+        ("POST", "/api/autonomy/pause"),
+        ("POST", "/api/voice/wake/stop"),
+        ("POST", "/api/computer/tasks/example/cancel"),
+        ("POST", "/api/computer/terminal/executions/example/cancel"),
+        ("POST", "/api/workflows/example/cancel"),
+        ("POST", "/api/workflows/example/pause"),
+        ("POST", "/api/workflows/example/reject-step"),
+        ("POST", "/api/tasks/example/cancel"),
+        ("DELETE", "/api/computer/permissions/example"),
+        ("POST", "/api/browser/close"),
+        ("POST", "/api/owner-auth/logout"),
+        ("POST", "/api/companion-admin/revoke-all"),
+        ("POST", "/api/companion-admin/devices/example/revoke"),
+    )
+    for method, path in always_allowed:
+        capability = classify(method, path)
+        assert capability is not None, f"missing safety classification: {method} {path}"
+        assert capability.approval is ApprovalClass.ALWAYS_ALLOWED, f"{method} {path}"
