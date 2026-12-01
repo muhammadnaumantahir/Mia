@@ -24,7 +24,7 @@ from typing import Any
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
-from fastapi.responses import FileResponse, Response, StreamingResponse
+from fastapi.responses import FileResponse, JSONResponse, Response, StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from mia.agent.discovery import DiscoveryFinding, WorkloadDiscovery
@@ -977,6 +977,7 @@ def create_app(
     startup_handlers: list[Callable[[], Any]] = []
     shutdown_handlers: list[Callable[[], Any]] = []
     code_graph_watcher: CodeGraphWatcher | None = None
+    workflow_engine = None  # initialized before the nested Brain tool callbacks are invoked
     if (
         enable_code_graph_watcher
         and os.getenv("MIA_CODE_GRAPH_WATCH_ENABLED", "true").strip().lower() != "false"
