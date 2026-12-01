@@ -1,11 +1,11 @@
 from fastapi.testclient import TestClient
- 
+
+import mia.observatory.api as observatory_api
 
 from mia.gateway.contracts import ModelCandidate, ModelRequest
 from mia.gateway.model_registry import ModelRegistry
 from mia.gateway.registry import ProviderRegistry
 from mia.gateway.service import ModelGateway
-import mia.observatory.api as observatory_api
 from mia.observatory.api import create_app
 from mia.observatory.store import ObservatoryStore
 
