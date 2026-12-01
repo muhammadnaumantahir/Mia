@@ -85,10 +85,12 @@ def build_default_registry() -> ProviderRegistry:
     # Gemini is enabled only after the owner saves a key in the OS credential store.
     # Missing optional credential support or a missing key simply leaves it disabled.
     try:
-        gemini_key = CredentialStore().get("gemini")
+        credential_store = CredentialStore()
+        gemini_key = credential_store.get("gemini")
+        free_tier_confirmed = credential_store.get("gemini_free_tier_confirmed") == "true"
     except CredentialStoreUnavailable:
         gemini_key = None
-    if gemini_key:
+    if gemini_key and free_tier_confirmed:
         registry.register(GeminiProvider(gemini_key))
 
     # MIA_EXTRA_PROVIDERS=id1,id2 with MIA_PROVIDER_<ID>_* settings.
