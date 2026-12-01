@@ -12,6 +12,7 @@ This is the shared queue. Always refresh it from `main` before claiming or chang
 
 | Task | Priority | Suggested owner | Status | Scope / acceptance |
 |---|---:|---|---|---|
+| MIA-GW-GEMINI-01 | P1 | A2 | IMPLEMENTED (2026-12-01; live key test pending) | Optional Google Gemini Free Tier provider, key stored in OS credential manager, conservative free-model allowlist, paid routing unchanged/off, gateway UI configure/remove, mocked provider/API/UI tests. Owner must configure an eligible key and complete a real chat test. See `docs/GEMINI_SETUP.md`. |
 | MIA-BASE-01 | P0 | A5 | DONE (commit bb01d32) | Inspect Code Graph freshness workflow and identify exact gap between watcher/full rebuild and incremental indexing. Source-backed gap report and safe implementation plan. |
 | MIA-BASE-02 | P0 | A5 | DONE (commit 6c58fb6) | Implement per-file incremental Code Graph indexing with fact cache/global resolution. Incremental output must equal clean rebuild after add/modify/remove/rename. |
 | MIA-BASE-03 | P0 | A5 | DONE (commit ffef797) | Fix browser automation end-to-end test permission setup without weakening route policy. |
