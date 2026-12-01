@@ -114,6 +114,14 @@ class WorkflowEngine(TaskEngine):
         # reconciliation can observe the real result instead of accidentally running twice.
         self._timed_out_workers: dict[tuple[str, int], asyncio.Task[Any]] = {}
 
+    def _permission_decision(self, capability: str, args: dict[str, Any], info: Inspection):
+        # Internal personal/notification handlers are deliberately not computer adapters.
+        # They are limited to Mia's own task/reminder store and are separately allowlisted
+        # for Brain; requiring a computer CapabilityRegistry entry incorrectly denied them.
+        if capability in _INTERNAL_WORKFLOW_CAPABILITIES:
+            return None
+        return super()._permission_decision(capability, args, info)
+
     def create_task(self, title: str, steps: list[dict[str, Any]], *, source: str = "text") -> dict[str, Any]:
         if isinstance(steps, list):
             for index, raw in enumerate(steps, start=1):
