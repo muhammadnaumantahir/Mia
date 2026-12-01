@@ -41,9 +41,7 @@ class GeminiProvider(OpenAICompatibleProvider):
     async def list_models(self):
         candidates = await super().list_models()
         return [
-            replace(
-                candidate,
-                free_tier=candidate.model_id.rsplit("/", 1)[-1] in FREE_TIER_MODELS,
-            )
+            replace(candidate, free_tier=True)
             for candidate in candidates
+            if candidate.model_id.rsplit("/", 1)[-1] in FREE_TIER_MODELS
         ]
