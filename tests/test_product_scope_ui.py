@@ -53,4 +53,5 @@ def test_gemini_free_tier_setup_is_optional_and_keeps_key_out_of_files():
     assert "/api/gateway/providers/gemini/configure" in source
     assert "password" in source
     assert "credential manager" in source
+    assert 'id="gemini-free-confirm"' in source
     assert "Paid inference remains off" in source
