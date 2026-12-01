@@ -198,7 +198,7 @@ class OwnerAuthService:
         """Create a one-time bootstrap secret. Call only from the local host CLI."""
         if self.is_configured:
             raise OwnerAuthError(
-                "An owner passkey is already registered; authenticate to add another passkey"
+                "An owner passkey has already been registered; authenticate to add another passkey"
             )
         code = secrets.token_urlsafe(32)
         now = self.clock()
@@ -207,7 +207,7 @@ class OwnerAuthService:
             db.execute("BEGIN IMMEDIATE")
             if db.execute("SELECT 1 FROM owner_credentials LIMIT 1").fetchone():
                 db.execute("ROLLBACK")
-                raise OwnerAuthError("An owner passkey is already registered")
+                raise OwnerAuthError("An owner passkey has already been registered")
             db.execute("DELETE FROM owner_bootstrap_codes WHERE used=1 OR expires_at<=?",
                        (now.isoformat(),))
             db.execute("DELETE FROM owner_bootstrap_codes")
