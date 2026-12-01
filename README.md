@@ -57,7 +57,7 @@ The initial Windows onboarding scripts are available for the owner workflow:
 3. Double-click `Start Mia.bat` to launch Mia and open the local assistant.
 4. Double-click `Stop Mia.bat` to stop the Mia instance started by that launcher.
 
-The installer creates a project-local `.venv`, installs the core app, Mia gateway, credentials and monitoring dependencies, and creates default local configuration files. It does not require editing `.env` for a basic local start. Optional offline voice, wake-word and computer-automation dependencies remain separate until their Python 3.14.10 compatibility and first-run setup are verified. The first-run model-selection wizard, desktop shortcut and polished installer experience are still roadmap work; these scripts are the first onboarding slice, not a release-ready installer.
+The installer creates a project-local `.venv`, installs the core app, Mia gateway, credentials and monitoring dependencies, and creates default local configuration files and attempts to create a Mia desktop shortcut. It does not require editing `.env` for a basic local start. Optional offline voice, wake-word and computer-automation dependencies remain separate until their Python 3.14.10 compatibility and first-run setup are verified. The first-run model-selection wizard and polished installer experience are still roadmap work; these scripts are the first onboarding slice, not a release-ready installer.
 
 ## Developer quick start — foundation preview
 
