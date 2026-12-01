@@ -7,7 +7,8 @@ import math
 import os
 import re
 
-from .credentials import CredentialStore
+from .credentials import CredentialStore, CredentialStoreUnavailable
+from .gemini import GeminiProvider
 from .providers import OllamaProvider, OpenAICompatibleProvider
 from .registry import ProviderRegistry
 from .urlpolicy import parse_timeout_seconds
@@ -80,6 +81,15 @@ def build_default_registry() -> ProviderRegistry:
     ollama_url = os.getenv("MIA_OLLAMA_BASE_URL", "http://127.0.0.1:11434")
     ollama_tools = _flag("MIA_OLLAMA_ENABLE_TOOL_CALLING")
     registry.register(OllamaProvider(base_url=ollama_url, supports_tools=ollama_tools))
+
+    # Gemini is enabled only after the owner saves a key in the OS credential store.
+    # Missing optional credential support or a missing key simply leaves it disabled.
+    try:
+        gemini_key = CredentialStore().get("gemini")
+    except CredentialStoreUnavailable:
+        gemini_key = None
+    if gemini_key:
+        registry.register(GeminiProvider(gemini_key))
 
     # MIA_EXTRA_PROVIDERS=id1,id2 with MIA_PROVIDER_<ID>_* settings.
     # Mia owns discovery, selection, budgets and fallback for every endpoint.
