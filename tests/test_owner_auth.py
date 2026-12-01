@@ -13,12 +13,12 @@ from mia.memory.store import MemoryStore
 from mia.observatory.api import create_app
 from mia.observatory.store import ObservatoryStore
 from mia.security.owner_auth import (
+    COOKIE_NAME,
+    CURRENT_OWNER_SESSION,
+    SESSION_TTL_SECONDS,
     OwnerAuthError,
     OwnerAuthGuard,
     OwnerAuthService,
-    CURRENT_OWNER_SESSION,
-    COOKIE_NAME,
-    SESSION_TTL_SECONDS,
     _origin,
 )
 
