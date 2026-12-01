@@ -388,4 +388,4 @@ def test_companion_devices_owner_page_is_served(api):
     assert response.status_code == 200
     assert "Companion Devices" in response.text
     assert "one-time pairing code" in response.text
-    assert "not yet cryptographically authenticated" in response.text
+    assert "Device credentials are separate from owner authority" in response.text
