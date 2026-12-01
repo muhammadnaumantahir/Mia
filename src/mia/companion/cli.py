@@ -151,8 +151,8 @@ def main() -> int:
         return 130
     except Exception as exc:
         from mia.companion.agent import CompanionAgentError
-        from mia.companion.lifecycle import CompanionLifecycleError
         from mia.companion.dpapi import CompanionSecretProtectionError
+        from mia.companion.lifecycle import CompanionLifecycleError
 
         if isinstance(exc, (
             CompanionAgentError, CompanionLifecycleError, CompanionSecretProtectionError,
