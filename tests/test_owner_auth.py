@@ -1,5 +1,6 @@
 """MIA-COMP-04-OWNER: WebAuthn bootstrap, session and final-boundary owner guard."""
 
+import asyncio
 import base64
 from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
@@ -14,12 +15,10 @@ from mia.observatory.store import ObservatoryStore
 from mia.security.owner_auth import (
     OwnerAuthError,
     OwnerAuthGuard,
-    OwnerAuthNotConfigured,
     OwnerAuthService,
     CURRENT_OWNER_SESSION,
     COOKIE_NAME,
     SESSION_TTL_SECONDS,
-    _hash,
     _origin,
 )
 from mia.memory.store import MemoryStore
