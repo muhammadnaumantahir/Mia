@@ -77,7 +77,8 @@ def test_non_mia_handler_cannot_be_bound_to_a_mutating_capability():
     class Route:
         path = "/api/computer/stop-all"
         methods = {"POST"}
-        endpoint = lambda _request: {"ok": True}
+        def endpoint(_request):
+            return {"ok": True}
 
     with pytest.raises(CapabilityInventoryError, match="no Mia handler"):
         bind_route_capabilities([Route()])
