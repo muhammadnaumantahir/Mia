@@ -25,6 +25,7 @@ dev = [
   "ruff>=0.6,<1",
   "psutil>=6,<8",
   "cryptography>=43,<51",
+  "websockets>=13,<18",  # Exercise the loopback wake-word transport in CI.
 ]
 gateway = [
   "httpx>=0.27,<1",
