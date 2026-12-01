@@ -40,7 +40,7 @@ def test_first_run_local_ai_setup_uses_existing_gateway_and_never_enables_paid_i
     assert "'/api/gateway/overview'" in source
     assert "'/api/gateway/models/ollama/'" in source
     welcome_start = source.index('<div class="welcome" id="welcome">')
-    welcome_end = source.index('</div>', welcome_start)
+    welcome_end = source.index('</p></div>', welcome_start)
     setup_start = source.index('<section class="local-setup" id="localSetup">')
     assert setup_start > welcome_end
     assert "preference:10" in source
