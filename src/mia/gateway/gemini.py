@@ -39,8 +39,11 @@ class GeminiProvider(OpenAICompatibleProvider):
 
     async def list_models(self):
         candidates = await super().list_models()
-        return [
-            replace(candidate, free_tier=True)
-            for candidate in candidates
-            if candidate.model_id.rsplit("/", 1)[-1] in FREE_TIER_MODELS
-        ]
+        eligible = []
+        for candidate in candidates:
+            # Google's model-list response may prefix IDs with "models/".
+            # The OpenAI-compatible completion endpoint expects the bare model ID.
+            model_id = candidate.model_id.rsplit("/", 1)[-1]
+            if model_id in FREE_TIER_MODELS:
+                eligible.append(replace(candidate, model_id=model_id, free_tier=True))
+        return eligible
