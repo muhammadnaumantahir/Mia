@@ -1,0 +1,28 @@
+"""Product-scope UI contract: the default surface stays conversation-first."""
+from pathlib import Path
+
+SOURCE = Path(__file__).resolve().parents[1] / "src" / "mia" / "assistant.html"
+
+
+def test_advanced_navigation_is_collapsed_by_default_and_preserves_routes():
+    source = SOURCE.read_text(encoding="utf-8")
+    assert '<details class="advanced-disclosure advanced-nav">' in source
+    for route in ("/identity", "/companion", "/owner-auth", "/", "/code-graph", "/knowledge-graph"):
+        assert f'href="{route}"' in source
+    assert 'id="toggleTasks"' in source
+
+
+def test_memory_and_inbox_controls_are_available_but_not_in_the_primary_surface():
+    source = SOURCE.read_text(encoding="utf-8")
+    assert '<details class="advanced-disclosure sidebar-advanced">' in source
+    assert '<details class="advanced-disclosure header-advanced">' in source
+    for element_id in ("memoryRecords", "manageMemory", "purgePreview", "ntfToggle", "lifeInboxToggle"):
+        assert f'id="{element_id}"' in source
+
+
+def test_voice_and_message_power_controls_are_collapsed_without_removing_functionality():
+    source = SOURCE.read_text(encoding="utf-8")
+    assert '<details class="advanced-disclosure voice-advanced">' in source
+    assert '<details class="advanced-disclosure message-options">' in source
+    for element_id in ("voiceMode", "voiceLanguage", "voiceEngine", "offlineWakeStart", "mic", "taskType", "useTools", "speakReplies", "voiceChoice"):
+        assert f'id="{element_id}"' in source
