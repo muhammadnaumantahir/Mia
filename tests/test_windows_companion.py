@@ -17,7 +17,7 @@ from mia.companion.lifecycle import (
     CompanionLifecycleError,
     WindowsCompanionLifecycle,
 )
-from mia.security.pairing import auth_statement, b64e, pairing_statement
+from mia.security.pairing import auth_statement, pairing_statement
 
 
 def decode(value):
