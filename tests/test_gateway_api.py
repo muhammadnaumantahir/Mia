@@ -157,7 +157,7 @@ def test_gemini_key_is_saved_to_os_store_and_provider_can_be_removed(tmp_path, m
 
     configured = client.post(
         "/api/gateway/providers/gemini/configure",
-        json={"api_key": "test-gemini-api-key"},
+        json={"api_key": "test-gemini-api-key", "confirm_free_tier": True},
     )
     assert configured.status_code == 200
     assert configured.json() == {
@@ -166,6 +166,7 @@ def test_gemini_key_is_saved_to_os_store_and_provider_can_be_removed(tmp_path, m
         "credential_storage": "os",
     }
     assert fake_store.values["gemini"] == "test-gemini-api-key"
+    assert fake_store.values["gemini_free_tier_confirmed"] == "true"
     assert "gemini" in providers.ids()
     assert "test-gemini-api-key" not in configured.text
 
@@ -174,3 +175,4 @@ def test_gemini_key_is_saved_to_os_store_and_provider_can_be_removed(tmp_path, m
     assert removed.json()["configured"] is False
     assert "gemini" not in providers.ids()
     assert "gemini" not in fake_store.values
+    assert "gemini_free_tier_confirmed" not in fake_store.values
