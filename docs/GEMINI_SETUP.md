@@ -6,15 +6,16 @@ Mia can use Google Gemini as an optional cloud provider while keeping Ollama ava
 
 1. Open [Google AI Studio API keys](https://aistudio.google.com/app/apikey) and create a Gemini API key.
 2. Start Mia and open **Advanced → AI Gateway** (or visit `http://127.0.0.1:8765/gateway`).
-3. In **Google Gemini · free-tier testing**, paste the key and choose **Save key & connect**.
-4. Mia stores the key in the operating-system credential manager (Windows Credential Manager on Windows). The key is not written to Mia's project files or SQLite database and is never returned to the page.
-5. Use **Discover models** and check that a model appears with Free Tier eligibility. Then enable it and give it a preference in the model registry.
+3. Confirm AI Studio shows **Free Tier** and that billing is not enabled for the project.
+4. In **Google Gemini · free-tier testing**, tick the Free Tier confirmation, paste the key and choose **Save key & connect**.
+5. Mia stores the key in the operating-system credential manager (Windows Credential Manager on Windows). The key is not written to Mia's project files or SQLite database and is never returned to the page.
+6. Use **Discover models** and check that a model appears with Free Tier eligibility. Then enable it and give it a preference in the model registry.
 
 ## Free-tier and cost safeguards
 
 - Mia currently marks only these model IDs as free-tier eligible: `gemini-3.8-flash`, `gemini-3.6-flash`, `gemini-3.5-flash-lite`, and `gemini-3.1-flash-lite`.
-- The allowlist is intentionally conservative and must be reviewed against [Google's current Gemini API pricing page](https://ai.google.dev/gemini-api/docs/pricing) when models or pricing change.
-- Google's Free Tier is limited to selected models and quota limits. Free-tier availability is project/account-dependent; a valid API key does not guarantee Free Tier access. Confirm the project tier and current limits in AI Studio before testing.
+- Models outside the allowlist are not exposed to Mia at all, even if paid routing is enabled elsewhere. The allowlist is intentionally conservative and must be reviewed against [Google's current Gemini API pricing page](https://ai.google.dev/gemini-api/docs/pricing) when models or pricing change.
+- Google's Free Tier is limited to selected models and quota limits. Free-tier availability is project/account-dependent; a valid API key does not guarantee Free Tier access. Mia requires an explicit owner confirmation that the project shows Free Tier and has no billing enabled, but it cannot independently verify Google's billing tier. Confirm the project tier and current limits in AI Studio before testing.
 - Mia keeps `MIA_ALLOW_PAID=false` by default. Models outside Mia's allowlist are not eligible for free routing, and paid fallback is not enabled by this setup. Do not enable billing or paid routing for this test.
 - Google states that Free Tier content may be used to improve its products. Do not send private, sensitive or confidential conversations to the cloud provider. Use Ollama for those conversations.
 - Google may return authentication, project eligibility, quota or rate-limit errors. Mia surfaces these as provider errors; it does not silently upgrade the request to paid inference.
