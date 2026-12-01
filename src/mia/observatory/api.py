@@ -88,6 +88,8 @@ from mia.evolution.sandbox import (
     SandboxUnavailableError,
 )
 from mia.evolution.sandbox_worker import _all_security_findings
+from mia.gateway.credentials import CredentialStore, CredentialStoreUnavailable
+from mia.gateway.gemini import GeminiProvider
 from mia.gateway.contracts import (
     ModelRequest,
     PermanentProviderError,
@@ -379,6 +381,11 @@ class ChatInput(BaseModel):
     conversation_id: str | None = Field(default=None, min_length=8, max_length=80)
     use_tools: bool = True
     interface: str = Field(default="text", pattern="^(text|voice)$")
+
+class GeminiKeyInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    api_key: str = Field(min_length=10, max_length=512)
+
 
 class GatewayModelSettingsInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -6821,6 +6828,32 @@ def create_app(
         """Run a sanitized provider connection and model-list check."""
         result = await model_gateway.test_connection(provider_id)
         return asdict(result)
+
+    @app.post("/api/gateway/providers/gemini/configure")
+    def configure_gemini_provider(item: GeminiKeyInput) -> dict[str, Any]:
+        """Save a Gemini key in the OS credential manager and enable its provider."""
+        api_key = item.api_key.strip()
+        if not api_key:
+            raise HTTPException(status_code=422, detail="Gemini API key cannot be empty")
+        try:
+            CredentialStore().set("gemini", api_key)
+            model_gateway.providers.unregister("gemini")
+            model_gateway.providers.register(GeminiProvider(api_key))
+        except CredentialStoreUnavailable as exc:
+            raise HTTPException(status_code=503, detail=str(exc)) from exc
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        return {"provider_id": "gemini", "configured": True, "credential_storage": "os"}
+
+    @app.delete("/api/gateway/providers/gemini/configure")
+    def remove_gemini_provider() -> dict[str, Any]:
+        """Remove the Gemini key from the OS credential manager and disable the provider."""
+        try:
+            CredentialStore().delete("gemini")
+        except CredentialStoreUnavailable as exc:
+            raise HTTPException(status_code=503, detail=str(exc)) from exc
+        model_gateway.providers.unregister("gemini")
+        return {"provider_id": "gemini", "configured": False}
 
     @app.post("/api/gateway/models/refresh")
     async def refresh_gateway_models() -> dict[str, Any]:
