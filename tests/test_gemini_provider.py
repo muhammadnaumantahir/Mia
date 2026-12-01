@@ -1,4 +1,5 @@
 import httpx
+import json
 import pytest
 import respx
 
@@ -67,5 +68,4 @@ async def test_gemini_completion_uses_google_openai_compatible_endpoint():
     assert route.calls[0].request.headers["Authorization"] == "Bearer test-gemini-api-key"
     assert route.calls[0].request.url.path.endswith("/chat/completions")
     assert route.calls[0].request.content is not None
-    import json
     assert json.loads(route.calls[0].request.content)["model"] == "gemini-3.8-flash"
