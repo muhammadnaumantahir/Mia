@@ -236,7 +236,7 @@ def test_duplicate_add_is_reported_not_silently_repeated(env):
 def test_pause_cancel_and_retry_controls(env):
     client, memory, *_ = env
     wid = create(client, [add_step("A"), add_step("B")]).json()["workflow"]["task_id"]
-    assert client.post(f"/api/workflows/{wid}/cancel").json()["status"] == "cancel_requested"
+    assert client.post(f"/api/workflows/{wid}/cancel").json()["status"] == "cancelled"
     run = client.post(f"/api/workflows/{wid}/run").json()
     assert run["status"] == "cancelled" and memory.personal.list(limit=10) == []
     assert client.post("/api/workflows/nope/cancel").status_code == 404
@@ -264,7 +264,10 @@ def test_progress_survives_restart_and_interrupted_step_is_not_silently_rerun(en
     task = asyncio.run(fresh.advance(wid))
     assert memory.personal.list(limit=10) == [], "unknown outcome must wait for an explicit retry"
     assert task["steps"][0]["status"] == "interrupted"
-    fresh.retry_step(wid, 1)
+    with pytest.raises(Exception, match="must be reconciled"):
+        fresh.retry_step(wid, 1)
+    reconciled = fresh.reconcile_timeout(wid, 1, decision="not_applied")
+    assert reconciled["steps"][0]["status"] == "pending"
     assert asyncio.run(fresh.advance(wid))["status"] == "completed"
 
 
