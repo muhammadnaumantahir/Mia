@@ -16,7 +16,7 @@ async def test_gemini_discovers_only_published_free_tier_models_as_free():
             200,
             json={"data": [
                 {"id": "models/gemini-3.8-flash"},
-                {"id": "gemini-3.5-flash-lite"},
+                {"id": "models/gemini-3.1-flash-lite"},
                 {"id": "gemini-4-argon"},
                 {"id": "models/gemini-3.6-flash"},
             ]},
@@ -31,11 +31,11 @@ async def test_gemini_discovers_only_published_free_tier_models_as_free():
     }
     assert {model.model_id for model in models if model.free_tier} == {
         "gemini-3.8-flash",
-        "gemini-3.5-flash-lite",
+        "gemini-3.1-flash-lite",
         "gemini-3.6-flash",
     }
     assert "gemini-4-argon" not in FREE_TIER_MODELS
-    assert "gemini-3.5-flash-lite" not in FREE_TIER_MODELS
+    assert "gemini-3.1-flash-lite" in FREE_TIER_MODELS
     assert route.calls[0].request.headers["Authorization"] == "Bearer test-gemini-api-key"
     assert all("tools" not in model.capabilities for model in models)
 

@@ -112,4 +112,4 @@ def test_extraction_budget_stops_accumulating_document_text(monkeypatch):
     assert "".join(parts) == "first paragr"
     total = DocumentIngestor._append_bounded(parts, "must not append", total)
     assert total == 12
-    assert "".join(parts) == "first paragra"
+    assert "".join(parts) == "first paragr"
