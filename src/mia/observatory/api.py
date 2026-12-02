@@ -5950,7 +5950,10 @@ def create_app(
     @app.get("/api/projects/{name:path}")
     def get_project_workspace(name: str) -> dict[str, Any]:
         try:
-            return project_workspaces.workspace(memory_store, name)
+            workspace = project_workspaces.workspace(memory_store, name)
+            if not workspace["registered"] and not any(workspace["counts"].values()):
+                raise HTTPException(status_code=404, detail="Project workspace not found")
+            return workspace
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
 
