@@ -162,7 +162,9 @@ def test_pairing_uses_ed25519_and_encrypts_private_key_and_session_token(tmp_pat
     assert status["scopes"] == server.scopes
     assert b"mia-dev_session" not in public_file
     assert server.public_key.encode() in public_file  # public-key metadata is not a secret
-    assert b"protected:" in public_file
+    stored = json.loads(public_file)
+    assert decode(stored["private_key_dpapi"]).startswith(b"protected:")
+    assert decode(stored["session_token_dpapi"]).startswith(b"protected:")
     loaded = identity.load()
     assert loaded["session_token"] == server.active_token
     assert len(loaded["private_key"]) == 32

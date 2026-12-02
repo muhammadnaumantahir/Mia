@@ -263,6 +263,7 @@ def test_obfuscated_instruction_spans_still_block_exact_quote_citations(tmp_path
     )})
     run = s.start_run("q question", ["https://docs.example.org/page"])
     source = run["sources"][0]
+    source = s.source_text(run["run_id"], source["source_id"])
     injection = next(
         item for item in source["injection_flags"]
         if item["pattern"] == "override_instructions"

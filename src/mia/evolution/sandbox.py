@@ -173,8 +173,20 @@ class DockerSandboxRunner:
             "source_sha256", "test_sha256", "parse_errors", "security_findings",
             "static", "unit", "regression", "security_policy",
         }
-        if not isinstance(evidence, dict) or not evidence_keys.issubset(evidence):
+        if not isinstance(evidence, dict):
             raise SandboxExecutionError("Sandbox worker returned incomplete validation evidence")
+        missing_evidence = sorted(evidence_keys - set(evidence))
+        if missing_evidence:
+            stage = next((name for name in ("static", "unit", "regression")
+                          if name in missing_evidence), None)
+            if stage:
+                raise SandboxExecutionError(
+                    f"Sandbox worker returned incomplete {stage} stage evidence"
+                )
+            raise SandboxExecutionError(
+                "Sandbox worker returned incomplete validation evidence: "
+                + ", ".join(missing_evidence)
+            )
 
         if evidence.get("source_sha256") != source_sha256:
             raise SandboxExecutionError(
