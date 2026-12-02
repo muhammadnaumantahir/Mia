@@ -552,8 +552,10 @@ class FileIndexWatcher:
 class FileIndexWatchInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    interval_seconds: int = 60
-    max_selections_per_cycle: int = 2
+    # Starting a background index watcher is an explicit owner action: require
+    # the bounded schedule to be supplied rather than silently enabling defaults.
+    interval_seconds: int = Field(ge=5, le=3600)
+    max_selections_per_cycle: int = Field(ge=1, le=5)
 
 
 class _null_activity:
