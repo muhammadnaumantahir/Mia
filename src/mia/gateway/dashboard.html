@@ -39,6 +39,23 @@ table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;p
  <div class="section-head"><h2>Providers</h2><span class="label">Mia-owned provider adapters</span></div>
  <div id="providers" class="providers"><div class="empty">Loading provider status…</div></div>
 </section>
+<section class="section card" aria-labelledby="custom-title">
+ <div class="section-head"><h2 id="custom-title">Add an AI provider</h2><span class="tag">Any OpenAI-compatible service</span></div>
+ <p class="notice">Pick a service, paste its API key, press Connect. Keys are saved in the Windows Credential Manager and are never shown again. Mia uses a provider automatically only if you mark it as a free plan (or enable paid use in settings).</p>
+ <div class="controls" style="flex-wrap:wrap">
+  <select id="cp-preset" aria-label="Provider"></select>
+  <input id="cp-name" placeholder="Short name (e.g. groq)" aria-label="Short name" maxlength="32">
+  <input id="cp-url" placeholder="Base URL (https://…/v1)" aria-label="Base URL" style="min-width:min(300px,100%);flex:1">
+  <input id="cp-key" type="password" autocomplete="new-password" spellcheck="false" placeholder="API key" aria-label="API key" style="min-width:min(260px,100%);flex:1">
+ </div>
+ <div class="controls" style="flex-wrap:wrap;margin-top:8px">
+  <label style="display:flex;gap:6px;align-items:center"><input id="cp-free" type="checkbox"> This is a free plan</label>
+  <label style="display:flex;gap:6px;align-items:center"><input id="cp-tools" type="checkbox"> Supports tool calling</label>
+  <button id="cp-save" type="button">Connect</button>
+ </div>
+ <p id="cp-status" class="notice" role="status" aria-live="polite"></p>
+ <div id="cp-list"></div>
+</section>
 <section class="section card" aria-labelledby="gemini-title">
  <div class="section-head"><h2 id="gemini-title">Google Gemini · free-tier testing</h2><span class="tag">Optional cloud provider</span></div>
  <p class="notice">Create a key in Google AI Studio. Mia stores it in the Windows credential manager, not in project files or the database. Only models on Google's published Free Tier allowlist are eligible; Google must also show Free Tier access for your project. Paid inference remains off.</p>
@@ -323,6 +340,47 @@ $('refresh').addEventListener('click',load);
   catch(e){$('error').textContent=e.message}finally{btn.disabled=false}
  });
  load();
+const CP={presets:[]};
+function cpStatus(t){$('cp-status').textContent=t}
+function cpApplyPreset(){
+ const p=CP.presets.find(x=>x.preset===$('cp-preset').value);if(!p)return;
+ $('cp-url').value=p.base_url;$('cp-url').dataset.local=p.local?'1':'';
+ if(p.preset!=='custom')$('cp-name').value=p.preset;
+ $('cp-key').placeholder=p.local?'API key (optional for this PC)':'API key';
+}
+async function cpLoad(){
+ try{
+  const r=await fetch('/api/gateway/custom-providers',{cache:'no-store'});const d=await r.json();
+  if(!r.ok)throw new Error(d.detail||'Could not load providers');
+  CP.presets=d.presets||[];const sel=$('cp-preset');
+  if(!sel.options.length){CP.presets.forEach(p=>{const o=document.createElement('option');o.value=p.preset;o.textContent=p.label;sel.appendChild(o)});cpApplyPreset()}
+  const box=$('cp-list');box.textContent='';
+  (d.items||[]).forEach(it=>{
+   const row=document.createElement('div');row.className='controls';row.style.margin='6px 0';
+   const name=document.createElement('strong');name.textContent=it.label+' ('+it.provider_id+')';
+   const tag=document.createElement('span');tag.className='tag';tag.textContent=(it.active?'connected':'saved, key missing')+(it.free_tier?' · free':'')+(it.local?' · local':'');
+   const test=document.createElement('button');test.type='button';test.className='compact';test.textContent='Test';
+   test.onclick=async()=>{test.disabled=true;cpStatus('Testing '+it.provider_id+'…');try{const x=await fetch('/api/gateway/providers/'+encodeURIComponent(it.provider_id)+'/test',{method:'POST'});const y=await x.json();cpStatus(!x.ok?(y.detail||'Test failed'):y.ok?('Works: '+y.model_count+' model(s) found'+(y.latency_ms?' in '+Math.round(y.latency_ms)+' ms.':'.')):('Test failed ('+y.status+')'+(y.detail?': '+y.detail:'')))}catch(e){cpStatus(e.message)}finally{test.disabled=false}};
+   const del=document.createElement('button');del.type='button';del.className='compact';del.textContent='Remove';
+   del.onclick=async()=>{del.disabled=true;try{const x=await fetch('/api/gateway/custom-providers/'+encodeURIComponent(it.provider_id),{method:'DELETE'});if(!x.ok)throw new Error('Could not remove');cpStatus(it.provider_id+' removed.');await cpLoad();await load()}catch(e){cpStatus(e.message);del.disabled=false}};
+   row.append(name,tag,test,del);box.appendChild(row);
+  });
+ }catch(e){cpStatus(e.message)}
+}
+$('cp-preset').addEventListener('change',cpApplyPreset);
+$('cp-save').addEventListener('click',async()=>{
+ const b=$('cp-save');b.disabled=true;cpStatus('Saving securely…');
+ const p=CP.presets.find(x=>x.preset===$('cp-preset').value)||{};
+ const body={provider_id:$('cp-name').value.trim(),label:p.preset&&p.preset!=='custom'?p.label:$('cp-name').value.trim(),base_url:$('cp-url').value.trim(),api_key:$('cp-key').value.trim(),free_tier:$('cp-free').checked,local:!!p.local,supports_tools:$('cp-tools').checked};
+ try{
+  const r=await fetch('/api/gateway/custom-providers',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const d=await r.json();if(!r.ok)throw new Error(typeof d.detail==='string'?d.detail:'Could not add provider');
+  $('cp-key').value='';cpStatus('Connected. Finding its models…');
+  try{await fetch('/api/gateway/models/refresh',{method:'POST'})}catch(_){}
+  await cpLoad();await load();cpStatus('Connected. Use Test to confirm the key works.');
+ }catch(e){cpStatus(e.message||'Could not add provider')}finally{b.disabled=false}
+});
+cpLoad();
 </script>
 </body>
 </html>

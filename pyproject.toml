@@ -48,6 +48,7 @@ voice = [
 ]
 tts = [
   "pyttsx3>=2.99,<3",
+  "edge-tts>=7,<8",        # Mia's female neural voice (online); falls back to system voices
 ]
 voice-wake = [
   "openwakeword>=0.6,<1",

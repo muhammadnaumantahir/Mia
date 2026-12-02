@@ -8,6 +8,7 @@ import os
 import re
 
 from .credentials import CredentialStore, CredentialStoreUnavailable
+from .custom_providers import register_saved_providers
 from .gemini import GeminiProvider
 from .providers import OllamaProvider, OpenAICompatibleProvider
 from .registry import ProviderRegistry
@@ -92,6 +93,12 @@ def build_default_registry() -> ProviderRegistry:
         gemini_key = None
     if gemini_key and free_tier_confirmed:
         registry.register(GeminiProvider(gemini_key))
+
+    # Providers the owner added from the UI (non-secret settings in the data directory).
+    try:
+        register_saved_providers(registry, CredentialStore())
+    except CredentialStoreUnavailable:
+        pass
 
     # MIA_EXTRA_PROVIDERS=id1,id2 with MIA_PROVIDER_<ID>_* settings.
     # Mia owns discovery, selection, budgets and fallback for every endpoint.

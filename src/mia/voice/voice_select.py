@@ -81,6 +81,21 @@ def voice_matches_language(voice: dict[str, Any], language: str) -> bool:
     return bool(_NAME_WORD[language].search(str(voice.get("name") or "")))
 
 
+# Installed Windows/OS voices rarely report a gender, so Mia (a female assistant) also
+# recognizes the common female voice names. Gender is a preference, never a requirement.
+_FEMALE_NAMES = re.compile(
+    r"\b(zira|hazel|susan|eva|heera|aria|jenny|sonia|uzma|neerja|samantha|karen|"
+    r"moira|tessa|fiona|catherine|linda|helen|female)\b",
+    re.IGNORECASE,
+)
+
+
+def is_female_voice(voice: dict[str, Any]) -> bool:
+    if str(voice.get("gender") or "").lower() == "female":
+        return True
+    return bool(_FEMALE_NAMES.search(str(voice.get("name") or "")))
+
+
 def available_tts_languages(voices: list[dict[str, Any]]) -> dict[str, bool]:
     return {
         language: any(voice_matches_language(voice, language) for voice in voices)
@@ -100,7 +115,9 @@ def choose_voice(
         language, approximate = tts_language_for_text(text)
     elif language not in SUPPORTED_TTS_LANGUAGES:
         raise ValueError("Speech language must be auto, en or ur")
-    for voice in voices:
-        if voice.get("id") and voice_matches_language(voice, language):
-            return VoiceChoice(str(voice["id"]), language, "matched", approximate)
+    matches = [v for v in voices if v.get("id") and voice_matches_language(v, language)]
+    if matches:
+        # Mia is female: prefer a female voice, otherwise keep the first installed match.
+        best = next((v for v in matches if is_female_voice(v)), matches[0])
+        return VoiceChoice(str(best["id"]), language, "matched", approximate)
     return VoiceChoice(None, language, "no_matching_voice", approximate)

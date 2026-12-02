@@ -25,23 +25,34 @@ class CredentialStore:
             ) from exc
         self._keyring = keyring
 
+    def _call(self, operation, *args):
+        """Run a keyring call; a missing or locked backend is 'unavailable', not a crash."""
+        try:
+            return operation(*args)
+        except self._keyring.errors.PasswordDeleteError:
+            raise
+        except self._keyring.errors.KeyringError as exc:
+            raise CredentialStoreUnavailable(
+                "No usable OS credential store is available on this system."
+            ) from exc
+
     def set(self, provider_id: str, secret: str) -> None:
         provider = provider_id.strip().lower()
         if not provider or not secret:
             raise ValueError("provider_id and secret are required")
-        self._keyring.set_password(self.SERVICE_NAME, provider, secret)
+        self._call(self._keyring.set_password, self.SERVICE_NAME, provider, secret)
 
     def get(self, provider_id: str) -> str | None:
         provider = provider_id.strip().lower()
         if not provider:
             raise ValueError("provider_id is required")
-        return self._keyring.get_password(self.SERVICE_NAME, provider)
+        return self._call(self._keyring.get_password, self.SERVICE_NAME, provider)
 
     def delete(self, provider_id: str) -> None:
         provider = provider_id.strip().lower()
         if not provider:
             raise ValueError("provider_id is required")
         try:
-            self._keyring.delete_password(self.SERVICE_NAME, provider)
+            self._call(self._keyring.delete_password, self.SERVICE_NAME, provider)
         except self._keyring.errors.PasswordDeleteError:
             return

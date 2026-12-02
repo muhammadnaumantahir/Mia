@@ -95,6 +95,21 @@ from mia.gateway.contracts import (
     TransientProviderError,
 )
 from mia.gateway.credentials import CredentialStore, CredentialStoreUnavailable
+from mia.gateway.custom_providers import (
+    PRESETS as CUSTOM_PROVIDER_PRESETS,
+)
+from mia.gateway.custom_providers import (
+    CustomProviderConfig,
+    CustomProviderError,
+    CustomProviderStore,
+    normalize_provider_id,
+)
+from mia.gateway.custom_providers import (
+    build_provider as build_custom_provider,
+)
+from mia.gateway.custom_providers import (
+    validate_config as validate_custom_provider,
+)
 from mia.gateway.escalation import policy_snapshot
 from mia.gateway.factory import (
     apply_daily_cap,
@@ -170,6 +185,7 @@ from mia.security.owner_auth import _origin as validate_owner_origin
 from mia.security.pairing import DeviceConfinementGuard, PairingService
 from mia.security.sync import CompanionSyncStore
 from mia.voice.action_readback import describe_action
+from mia.voice.neural import MiaVoice, sniff_audio_type
 from mia.voice.stt import FasterWhisperTranscriber, SpeechToTextProvider, normalize_stt_language
 from mia.voice.tts import Pyttsx3SpeechSynthesizer, SpeechSynthesisError, SpeechSynthesizer
 from mia.voice.voice_select import available_tts_languages, choose_voice, normalize_tts_language
@@ -386,6 +402,17 @@ class GeminiKeyInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
     api_key: str = Field(min_length=10, max_length=512)
     confirm_free_tier: bool = False
+
+
+class CustomProviderInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    provider_id: str = Field(min_length=1, max_length=32)
+    label: str = Field(default="", max_length=60)
+    base_url: str = Field(min_length=1, max_length=2048)
+    api_key: str = Field(default="", max_length=512)
+    free_tier: bool = False
+    local: bool = False
+    supports_tools: bool = False
 
 
 class GatewayModelSettingsInput(BaseModel):
@@ -1042,7 +1069,7 @@ def create_app(
     app.state.gateway = model_gateway
     speech_to_text = transcriber or FasterWhisperTranscriber(data_dir=data_dir)
     app.state.transcriber = speech_to_text
-    speech_synthesizer = tts_synthesizer or Pyttsx3SpeechSynthesizer()
+    speech_synthesizer = tts_synthesizer or MiaVoice(Pyttsx3SpeechSynthesizer())
     app.state.tts_synthesizer = speech_synthesizer
     approval_store = approvals or ApprovalStore(data_dir / "computer-approvals.sqlite3")
     computer_files = filesystem or FilesystemAdapter.from_environment(
@@ -4223,7 +4250,7 @@ def create_app(
         except SpeechSynthesisError as exc:
             raise HTTPException(status_code=503, detail=str(exc)) from exc
         return {
-            "engine": "pyttsx3-local",
+            "engine": "mia-voice" if isinstance(speech_synthesizer, MiaVoice) else "pyttsx3-local",
             "voices": voices,
             "audio_retained": False,
         }
@@ -4259,14 +4286,15 @@ def create_app(
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
         latency_ms = round((time.perf_counter() - started) * 1000, 1)
+        engine_used = getattr(speech_synthesizer, "last_engine", None) or "pyttsx3-local"
 
         observatory.record_event(
             category="voice",
             event_type="speech_synthesis",
-            summary="Local text-to-speech audio generated",
+            summary="Text-to-speech audio generated",
             outcome="success",
             payload={
-                "engine": "pyttsx3-local",
+                "engine": engine_used,
                 "text_characters": len(item.text),
                 "voice_id": voice_id,
                 "voice_selection": selection,
@@ -4279,9 +4307,10 @@ def create_app(
         )
         return Response(
             content=audio,
-            media_type="audio/wav",
+            media_type=sniff_audio_type(audio),
             headers={
                 "Cache-Control": "no-store",
+                "X-Mia-Voice-Engine": engine_used,
                 "X-Mia-Latency-Ms": str(latency_ms),
                 "X-Mia-Voice-Selection": selection,
                 **({"X-Mia-Voice-Language": spoken_language} if spoken_language else {}),
@@ -6859,6 +6888,61 @@ def create_app(
             raise HTTPException(status_code=503, detail=str(exc)) from exc
         model_gateway.providers.unregister("gemini")
         return {"provider_id": "gemini", "configured": False}
+
+    @app.get("/api/gateway/custom-providers")
+    def list_custom_providers() -> dict[str, Any]:
+        """Owner-added providers (never includes keys) plus one-click presets."""
+        store = CustomProviderStore(data_dir / "mia-providers.json")
+        active = set(model_gateway.providers.ids())
+        return {
+            "items": [
+                {**asdict(config), "active": config.provider_id in active}
+                for config in store.list()
+            ],
+            "presets": list(CUSTOM_PROVIDER_PRESETS),
+        }
+
+    @app.post("/api/gateway/custom-providers")
+    def add_custom_provider(item: CustomProviderInput) -> dict[str, Any]:
+        """Add or replace an OpenAI-compatible provider; the key goes to the OS credential store."""
+        try:
+            provider_id = normalize_provider_id(item.provider_id)
+            config = validate_custom_provider(
+                CustomProviderConfig(
+                    provider_id=provider_id,
+                    label=item.label,
+                    base_url=item.base_url,
+                    free_tier=item.free_tier,
+                    local=item.local,
+                    supports_tools=item.supports_tools,
+                )
+            )
+            api_key = item.api_key.strip()
+            provider = build_custom_provider(config, api_key)
+            if api_key:
+                CredentialStore().set(provider_id, api_key)
+            CustomProviderStore(data_dir / "mia-providers.json").save(config)
+        except CredentialStoreUnavailable as exc:
+            raise HTTPException(status_code=503, detail=str(exc)) from exc
+        except (CustomProviderError, ValueError) as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        model_gateway.providers.unregister(provider_id)
+        model_gateway.providers.register(provider)
+        return {"provider_id": provider_id, "configured": True, "credential_storage": "os"}
+
+    @app.delete("/api/gateway/custom-providers/{provider_id}")
+    def remove_custom_provider(provider_id: str) -> dict[str, Any]:
+        try:
+            provider_id = normalize_provider_id(provider_id)
+        except CustomProviderError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        removed = CustomProviderStore(data_dir / "mia-providers.json").remove(provider_id)
+        try:
+            CredentialStore().delete(provider_id)
+        except CredentialStoreUnavailable:
+            pass
+        model_gateway.providers.unregister(provider_id)
+        return {"provider_id": provider_id, "removed": removed}
 
     @app.post("/api/gateway/models/refresh")
     async def refresh_gateway_models() -> dict[str, Any]:

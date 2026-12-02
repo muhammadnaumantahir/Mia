@@ -23,6 +23,7 @@ from mia.gateway.service import ModelGateway
 from mia.memory.store import MemoryStore
 from mia.observatory.api import create_app
 from mia.observatory.store import ObservatoryStore
+from mia.voice.tts import SpeechSynthesisError
 
 playwright_sync = pytest.importorskip("playwright.sync_api")
 
@@ -153,6 +154,7 @@ def server(tmp_path_factory):
         store=ObservatoryStore(tmp / "obs.sqlite3"),
         gateway=ModelGateway(registry),
         memory=memory,
+        tts_synthesizer=NoLocalSpeech(),  # these tests exercise the browser-voice path
     )
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
@@ -169,6 +171,18 @@ def server(tmp_path_factory):
     yield f"http://127.0.0.1:{port}", provider
     uv.should_exit = True
     thread.join(timeout=5)
+
+
+class NoLocalSpeech:
+    """A host with no local or neural TTS engine, so speech uses the browser voice."""
+
+    available = False
+
+    def list_voices(self):
+        raise SpeechSynthesisError("no local speech engine")
+
+    def synthesize(self, text, *, voice_id=None, rate=175):
+        raise SpeechSynthesisError("no local speech engine")
 
 
 @pytest.fixture(scope="module")
