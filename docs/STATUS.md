@@ -7,6 +7,14 @@
 **Default branch:** main  
 **Overall state:** Active implementation — not release-ready
 
+## Premium conversation screen: orb and visual layer (2026-12-02)
+
+- `src/mia/assistant.html` gains a central animated orb and a persistent header orb with a text label. The orb is a read-only view of real flags: speaking from `voiceSpeaking`, thinking from an in-flight chat turn or the voice pipeline, listening from the microphone state, error from a failed turn or voice error (cleared after 10 s or on the next turn), otherwise idle. Each state differs by motion and label, not colour alone; `prefers-reduced-motion` disables the animation.
+- Not implemented: an audio-level-reactive speaking visual (the page has no audio analyser, so speaking is a fixed pulse) and a separate "executing" state (no single runtime flag exists for it yet, so it is not faked).
+- Added a premium dark emerald/cyan visual layer (CSS only, existing ids and selectors untouched) and a mobile conversation-history toggle; the sidebar was previously hidden entirely on phones.
+- Also fixed a missing `Field` import in `knowledge/file_index.py` (ruff F821).
+- **Verified:** page script syntax check, `ruff` clean, 44 UI-related tests passed and 3 skipped (Chromium not available here). **Not verified:** visual appearance and orb transitions in a real browser. OWNER_VERIFICATION_REQUIRED: open `/assistant` on desktop and a phone-width window and check each state.
+
 ## Gemini free-tier test integration (2026-12-01)
 
 - Added an optional Google Gemini provider through the existing Mia-owned gateway. The AI Gateway page now accepts a Gemini API key and stores it in the OS credential manager; it can also remove the key.

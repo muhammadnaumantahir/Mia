@@ -149,9 +149,55 @@ select{background:#172522;color:#b4c9c1;border:1px solid #2c4840;border-radius:9
 .message-option-items select{width:100%;max-width:none}
 .composerfoot .actions{align-items:center}
 @media(max-width:800px){.top-actions{gap:6px}.header-advanced-items{right:0}.voice-action-menu{right:0}.message-option-items{right:0}}
+
+/* ===== Mia premium layer: dark, emerald/cyan, calm. Additive overrides only. ===== */
+:root{--mia-em:#4ce0a8;--mia-cy:#3fd0e8;--mia-bg:#070d0f;--mia-glass:#0b1618cc;--mia-line:#1c3434}
+body{background:radial-gradient(ellipse 60% 45% at 50% -8%,#0f3a35 0,transparent 70%),radial-gradient(ellipse 40% 30% at 100% 100%,#0b2a3a66 0,transparent 70%),var(--mia-bg)}
+aside{background:var(--mia-glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-right-color:var(--mia-line)}
+.logo{background:conic-gradient(from 210deg,var(--mia-em),var(--mia-cy),var(--mia-em));box-shadow:0 0 24px #3fd0e833}
+.top{background:linear-gradient(#070d0fcc,#070d0f00);border-bottom-color:#16292a}
+.welcome h1{background:linear-gradient(120deg,#e9fff6,#8ff0d3 45%,#7fe2f5);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:650;letter-spacing:-1.4px}
+.welcome p{color:#86a69b}
+.composer{background:linear-gradient(#0f1b1dee,#0b1517ee);border-color:#2a4a44;border-radius:22px;box-shadow:0 18px 50px #0006,0 0 0 1px #4ce0a80d inset;transition:border-color .2s,box-shadow .2s}
+.composer:focus-within{border-color:var(--mia-em);box-shadow:0 0 0 3px #4ce0a824,0 0 40px #3fd0e81f,0 18px 50px #0006}
+.send{background:linear-gradient(135deg,var(--mia-em),var(--mia-cy));box-shadow:0 6px 22px #3fd0e826;transition:transform .15s,box-shadow .15s}
+.send:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 8px 28px #3fd0e844}
+.send.stop{background:#3a2323;box-shadow:none}
+.recent-list a{transition:background .15s,color .15s}
+.recent-list a:hover{background:#12302a;color:#d8f5e9}
+.sidebar-toggle{display:none;background:transparent;border:1px solid var(--mia-line);color:#a9ccc0;border-radius:10px;width:38px;height:38px;cursor:pointer;font-size:16px}
+.orb-status{display:flex;align-items:center;gap:8px;font-size:11px;color:#9ce7c4;padding:6px 11px;border:1px solid #1f3d38;border-radius:999px;background:#0c1a1a}
+:focus-visible{outline:2px solid var(--mia-cy);outline-offset:2px}
+/* the orb */
+.mia-orb{--c1:#4ce0a8;--c2:#3fd0e8;position:relative;width:176px;height:176px;margin:0 auto 24px;border-radius:50%;display:grid;place-items:center;isolation:isolate}
+.mia-orb i{position:absolute;inset:0;border-radius:50%;border:1px solid color-mix(in srgb,var(--c2) 28%,transparent);border-top-color:var(--c2);border-left-color:transparent;animation:orbSpin 20s linear infinite}
+.mia-orb i:nth-child(2){inset:13%;border-top-color:transparent;border-right-color:var(--c1);border-bottom-color:color-mix(in srgb,var(--c1) 50%,transparent);animation-duration:28s;animation-direction:reverse}
+.mia-orb i:nth-child(3){inset:-9%;opacity:.35;border-style:dashed;border-color:color-mix(in srgb,var(--c2) 40%,transparent);animation-duration:70s}
+.mia-orb b{position:absolute;inset:27%;border-radius:50%;background:radial-gradient(circle at 34% 28%,#d6fff5,var(--c1) 36%,#07604b 80%);box-shadow:0 0 70px color-mix(in srgb,var(--c1) 50%,transparent),0 0 24px color-mix(in srgb,var(--c2) 40%,transparent),inset 0 0 22px #ffffff3a;animation:orbBreath 5.5s ease-in-out infinite}
+.mia-orb[data-state=listening]{--c1:#3fd0e8;--c2:#4ce0a8}
+.mia-orb[data-state=listening] b{animation:orbListen 1.3s ease-in-out infinite}
+.mia-orb[data-state=thinking]{--c1:#7aa9ff;--c2:#3fd0e8}
+.mia-orb[data-state=thinking] i{animation-duration:2.4s}.mia-orb[data-state=thinking] i:nth-child(2){animation-duration:3.4s}
+.mia-orb[data-state=thinking] b{animation:orbBreath 1.6s ease-in-out infinite}
+.mia-orb[data-state=speaking]{--c1:#4ce0a8;--c2:#a6f7de}
+.mia-orb[data-state=speaking] b{animation:orbSpeak .75s ease-in-out infinite}
+.mia-orb[data-state=error]{--c1:#ff7a66;--c2:#ffb199}
+.mia-orb[data-state=error] i{animation:none;border-style:dotted}.mia-orb[data-state=error] b{animation:none;filter:saturate(.8)}
+.mia-orb.mini{width:16px;height:16px;margin:0}.mia-orb.mini i{display:none}.mia-orb.mini b{inset:0;box-shadow:0 0 10px color-mix(in srgb,var(--c1) 60%,transparent)}
+@keyframes orbSpin{to{transform:rotate(360deg)}}
+@keyframes orbBreath{0%,100%{transform:scale(.96);opacity:.92}50%{transform:scale(1.04);opacity:1}}
+@keyframes orbListen{0%,100%{transform:scale(.94)}50%{transform:scale(1.12)}}
+@keyframes orbSpeak{0%,100%{transform:scale(.97)}30%{transform:scale(1.1)}65%{transform:scale(1.02)}}
+@media(prefers-reduced-motion:reduce){.mia-orb i,.mia-orb b{animation:none!important}}
+@media(max-width:800px){
+ .sidebar-toggle{display:inline-grid;place-items:center}
+ .top .context{display:none}
+ .mia-orb{width:140px;height:140px}
+ aside.open{display:flex;position:fixed;inset:0 auto 0 0;width:min(86vw,320px);z-index:60;overflow:auto;box-shadow:12px 0 50px #000a}
+}
 </style></head>
 <body><div class="layout">
-<aside>
+<aside id="miaSidebar">
 <div class="brand"><div class="logo">M</div><div><strong>Mia</strong><small>Your personal AI</small></div></div>
 <nav class="nav"><a class="active" href="/assistant">✳ <span>New conversation</span></a></nav>
 <details class="advanced-disclosure advanced-nav"><summary>Advanced</summary><nav class="nav"><a href="/identity">◈ <span>Mia identity</span></a><a href="/companion"><span>▣</span><span>Companion devices</span></a><a href="/owner-auth"><span>♧</span><span>Owner passkey</span></a><button class="nav-button" id="toggleTasks" type="button" aria-controls="taskPanel" aria-expanded="false">☷ <span>Task Desk</span></button><a href="/"><span>◷</span><span>Evolution Observatory</span></a><a href="/code-graph"><span>⌘</span><span>Code Graph</span></a><a href="/knowledge-graph"><span>◉</span><span>Knowledge Graph</span></a><a href="/gateway">✧ <span>AI Gateway</span></a></nav></details>
@@ -171,7 +217,7 @@ select{background:#172522;color:#b4c9c1;border:1px solid #2c4840;border-radius:9
 </details>
 </aside>
 <main>
-<header class="top"><div class="context">Personal assistant <span style="color:#527d6c">/</span> Conversation</div><div class="top-actions"><div class="state" id="providerState">Checking AI providers…</div><details class="advanced-disclosure header-advanced"><summary>Inbox</summary><div class="header-advanced-items"><button class="life-inbox-toggle" id="ntfToggle" type="button" aria-expanded="false" aria-controls="ntfPanel">Notifications <span class="life-inbox-count" id="ntfCount" aria-label="Loading notifications">…</span></button><button class="life-inbox-toggle" id="lifeInboxToggle" type="button" aria-expanded="false" aria-controls="lifeInboxPanel">Mia Inbox <span class="life-inbox-count" id="lifeInboxCount">…</span></button></div></details></div></header>
+<header class="top"><button class="sidebar-toggle" id="sidebarToggle" type="button" aria-label="Conversations" aria-controls="miaSidebar" aria-expanded="false">☰</button><div class="context">Personal assistant <span style="color:#527d6c">/</span> Conversation</div><div class="top-actions"><div class="orb-status" id="orbStatus" role="status" aria-live="polite"><span class="mia-orb mini" data-state="idle" aria-hidden="true"><b></b></span><span id="orbLabel">Idle</span></div><div class="state" id="providerState">Checking AI providers…</div><details class="advanced-disclosure header-advanced"><summary>Inbox</summary><div class="header-advanced-items"><button class="life-inbox-toggle" id="ntfToggle" type="button" aria-expanded="false" aria-controls="ntfPanel">Notifications <span class="life-inbox-count" id="ntfCount" aria-label="Loading notifications">…</span></button><button class="life-inbox-toggle" id="lifeInboxToggle" type="button" aria-expanded="false" aria-controls="lifeInboxPanel">Mia Inbox <span class="life-inbox-count" id="lifeInboxCount">…</span></button></div></details></div></header>
 <section class="life-inbox-panel" id="lifeInboxPanel" hidden aria-label="Mia inbox">
  <div class="life-inbox-head"><div><strong>Mia's proactive inbox</strong><small>Owner-controlled messages based on Mia's journal, with source references. No push notifications are sent.</small></div><div style="display:flex;gap:7px"><button class="memory-refresh" id="refreshLifeInbox" type="button">↻ Refresh</button><button class="memory-refresh" id="closeLifeInbox" type="button" aria-label="Close inbox">Close</button></div></div>
  <div class="life-inbox-list" id="lifeInboxMessages" aria-live="polite"><div class="life-inbox-empty">Loading inbox…</div></div>
@@ -193,7 +239,7 @@ select{background:#172522;color:#b4c9c1;border:1px solid #2c4840;border-radius:9
  <div class="life-inbox-list" id="ntfList" aria-live="polite"><div class="life-inbox-empty">Loading notifications…</div></div>
 </section>
 <section class="content">
-<div class="welcome" id="welcome"><div class="orb">✳</div><h1>What can I help with?</h1><p>Talk naturally, ask questions, explore ideas or plan a task. Mia will use an available model that meets the current cost and capability rules.</p></div>
+<div class="welcome" id="welcome"><div class="mia-orb" data-state="idle" aria-hidden="true"><i></i><i></i><i></i><b></b></div><h1>What can I help with?</h1><p>Talk naturally, ask questions, explore ideas or plan a task. Mia will use an available model that meets the current cost and capability rules.</p></div>
  <section class="local-setup" id="localSetup" aria-labelledby="localSetupTitle" hidden>
   <div class="local-setup-copy"><strong id="localSetupTitle">Connect Mia to your local AI</strong><span id="localSetupStatus" role="status" aria-live="polite">Mia works with Ollama on this computer. No paid API is needed.</span></div>
   <div class="local-setup-actions"><a href="https://ollama.com/download/windows" target="_blank" rel="noopener noreferrer" id="ollamaDownload">Get Ollama</a><button class="voice-small" id="checkOllama" type="button">Check connection</button></div>
@@ -290,6 +336,44 @@ function rtSync(){
  try{if(chatBusy===true)rt.set('chat_turn_started');}catch(error){}
 }
 setInterval(rtSync,20000);
+
+// Premium orb: a read-only view of real runtime flags. It never invents a state: speaking comes from
+// voiceSpeaking, thinking from an in-flight chat turn or the voice pipeline, listening from the mic
+// state, error from a failed turn or voice error. Anything else is idle.
+let miaOrbError=false,miaOrbErrorTimer=null,miaOrbLast='';
+function miaOrbSync(){
+ let state='idle',muted=false;
+ try{
+  const voice=document.getElementById('voiceOrb');const vs=voice?voice.dataset.state:'idle';
+  const speaking=(typeof voiceSpeaking!=='undefined'&&voiceSpeaking===true)||vs==='speaking';
+  const busy=(typeof chatBusy!=='undefined'&&chatBusy===true)||vs==='processing';
+  if(speaking)state='speaking';
+  else if(busy)state='thinking';
+  else if(vs==='listening')state='listening';
+  else if(miaOrbError||vs==='error')state='error';
+  muted=vs==='muted'&&state==='idle';
+ }catch(error){}
+ const key=state+(muted?':muted':'');
+ if(key===miaOrbLast)return;miaOrbLast=key;
+ document.querySelectorAll('.mia-orb').forEach(el=>{el.dataset.state=state;});
+ const labels={idle:'Idle',listening:'Listening',thinking:'Thinking',speaking:'Speaking',error:'Something went wrong'};
+ const label=document.getElementById('orbLabel');if(label)label.textContent=muted?'Muted':labels[state];
+}
+function miaOrbFail(){
+ miaOrbError=true;miaOrbSync();
+ if(miaOrbErrorTimer)clearTimeout(miaOrbErrorTimer);
+ miaOrbErrorTimer=setTimeout(()=>{miaOrbError=false;miaOrbSync();},10000);
+}
+function miaOrbClear(){miaOrbError=false;if(miaOrbErrorTimer){clearTimeout(miaOrbErrorTimer);miaOrbErrorTimer=null;}miaOrbSync();}
+setInterval(miaOrbSync,1500);
+(function(){
+ const toggle=document.getElementById('sidebarToggle'),side=document.getElementById('miaSidebar');
+ if(!toggle||!side)return;
+ const set=open=>{side.classList.toggle('open',open);toggle.setAttribute('aria-expanded',open?'true':'false');};
+ toggle.addEventListener('click',()=>set(!side.classList.contains('open')));
+ window.addEventListener('keyup',ev=>{if(ev.key==='Escape'&&side.classList.contains('open'))set(false);});
+ side.addEventListener('click',event=>{if(event.target.closest('a,.recent-list a'))set(false);});
+})();
 let conversationId=new URLSearchParams(window.location.search).get('conversation_id');
 let registeredTools=[];
 let lifeInboxLoading=false;
@@ -1385,7 +1469,7 @@ function createStreamingSpeaker({force}){
 }
 async function submitPrompt(prompt,{voiceReply=false}={}){
  if(!prompt||chatBusy)return;
- chatBusy=true;
+ chatBusy=true;miaOrbClear();
  chatAbort=new AbortController();const chatSignal=chatAbort.signal;
  $('stopReply').hidden=false;$('messages').setAttribute('aria-busy','true');
  const taskType=$('taskType').value;
@@ -1443,12 +1527,13 @@ async function submitPrompt(prompt,{voiceReply=false}={}){
    $('hint').textContent='Stopped.';
    return;
   }
+  miaOrbFail();
   const failedBubble=addMessage('assistant','I could not complete that request. '+error.message);
   addRetryAction(failedBubble,prompt,{voiceReply});
   $('hint').textContent=chatErrorHint(error);
   if(voiceReply)setVoiceStatus('Mia could not reply. Check your AI provider, then voice mode will retry listening.',true);
  }finally{
-  chatBusy=false;chatAbort=null;
+  chatBusy=false;chatAbort=null;miaOrbSync();
   $('stopReply').hidden=true;$('messages').setAttribute('aria-busy','false');
   $('send').disabled=false;
   $('send').textContent='Send ↗';
@@ -1699,6 +1784,7 @@ function setVoiceState(state){
  $('voiceState').textContent=labels[state]||state;
  $('voiceInterrupt').hidden=state!=='speaking';
  rtSync();
+ miaOrbSync();
 }
 function setMicBadge(active,label){
  const badge=$('voiceMicBadge');
