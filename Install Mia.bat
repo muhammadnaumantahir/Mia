@@ -38,6 +38,10 @@ if errorlevel 1 goto :failed
 ".venv\Scripts\python.exe" -m pip install -e ".[gateway,credentials,monitoring]"
 if errorlevel 1 goto :failed
 
+echo Adding Mia's female neural voice (optional)...
+".venv\Scripts\python.exe" -m pip install "edge-tts>=7,<8"
+if errorlevel 1 echo Neural voice could not be installed. Mia will use a local voice instead.
+
 if not exist ".env" if exist ".env.example" copy ".env.example" ".env" >nul
 if not exist "config\applications.json" if exist "config\applications.example.json" copy "config\applications.example.json" "config\applications.json" >nul
 
