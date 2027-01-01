@@ -1,0 +1,59 @@
+"""Run from repository root after npm run build, with PYTHONPATH=src."""
+import os
+import socket
+import threading
+import time
+from fastapi.staticfiles import StaticFiles
+from playwright.sync_api import sync_playwright
+import uvicorn
+from mia.app import app
+
+if __name__=="__main__":
+    app.mount("/",StaticFiles(directory="frontend/dist",html=True))
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1",0))
+        server=uvicorn.Server(uvicorn.Config(app,log_level="error"))
+        threading.Thread(target=server.run,kwargs={"sockets":[sock]},daemon=True).start()
+        for _ in range(100):
+            if server.started: break
+            time.sleep(.05)
+        with sync_playwright() as pw:
+            browser=pw.chromium.launch(executable_path=os.getenv("CHROME","/usr/bin/chromium"),args=["--no-sandbox"])
+            page=browser.new_page()
+            page.set_default_timeout(4000)
+            page.goto("http://127.0.0.1:"+str(sock.getsockname()[1]))
+            def click(name):
+                page.get_by_role("button",name=name,exact=True).first.click()
+            click("Skip")
+            click("Mia Core")
+            click("Developer")
+            page.get_by_label("Import Python copy").set_input_files(dict(name="demo.py",mimeType="text/plain",buffer=b"x = 1\n"))
+            click("Inspect source")
+            page.get_by_text("Syntax OK.",exact=False).wait_for()
+            page.get_by_text("Unified patch").click()
+            page.get_by_label("Unified diff").fill("@@ -1 +1 @@\n-x = 1\n+x = 2\n")
+            click("Review patch")
+            page.on("dialog",lambda dialog:dialog.accept())
+            click("Apply reviewed changes")
+            editor=page.get_by_label("Python source")
+            assert editor.input_value()=="x = 2\n"
+            click("Undo update")
+            assert editor.input_value()=="x = 1\n"
+            page.add_init_script("""(()=>{window.fileText='x = 1\\n'; window.showOpenFilePicker=async()=>[{
+             getFile:async()=>new File([window.fileText],'demo.py'),
+             createWritable:async()=>({write:async s=>window.fileText=s,close:async()=>{},abort:async()=>{}})
+            }]})()""")
+            page.reload()
+            click("Mia Core")
+            click("Developer")
+            click("Open for editing")
+            page.get_by_text("demo.py · File editing").wait_for()
+            editor.fill("x = 3\n")
+            click("Review edit")
+            page.evaluate("window.fileText='changed'")
+            click("Apply reviewed changes")
+            page.get_by_text("File changed. Reopen and review.").wait_for()
+            assert page.evaluate("window.fileText")=="changed"
+            print("Studio browser checks passed")
+            browser.close()
+        server.should_exit=True

@@ -56,3 +56,10 @@ Copy or move a supported document or image up to 32 MiB between existing folders
 
 ## Tasks
 Local browser tasks support due dates, editing, completion, dismissal and ten-minute snooze. Reminders appear while Mia is open, including overdue items on launch. Edit or share prepares a 30-minute local-time ICS download or opens a single-recipient email draft using Nina's agenda exchange module. No automatic sends or cloud calendar sync.
+
+## Developer Assistant
+Mia Core → Developer accepts single UTF-8 Python files up to 32 KB. Import opens a working copy. Open for editing requires browser file-system support and grants access to the chosen file. Inspect source lists syntax, basic findings and test candidates without executing the file. Review edits or a unified patch against the loaded version. Verify the diff before applying. Undo is one level and lasts until the editor closes or another file is opened. Download saved copy exports the last applied version. GitHub navigation only opens the selected repository view.
+
+Run unittest is off by default. For trusted, self-contained unittest files, install Docker, pull python:3.12-slim and enable MIA_DOCKER_TESTS=1 for the backend. The job runs without host mounts or network. A container is not a security guarantee for hostile code. No host execution fallback. The diff parser derives from OpenUltron 881ddba tools/apply_patch.py (see third_party/OpenUltron). Diagnostics, diff rendering and Docker command derive from Nina de5ee64.
+
+After building the frontend, run tests/studio_browser.py with PYTHONPATH=src and CHROME pointing to Chromium. This starts a temporary loopback backend and simulates file handle changes.

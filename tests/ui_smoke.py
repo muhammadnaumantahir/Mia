@@ -148,7 +148,7 @@ with sync_playwright() as pw:
         p.set_viewport_size(dict(width=w,height=720))
         p.reload()
         p.locator('textarea').wait_for()
-        for page in ['Voice','Tasks','Notes','Settings','Mia Core','Desktop','Workspace','Capabilities','Code graph','Evolution','Experiments','Text skills']:
+        for page in ['Voice','Tasks','Notes','Settings','Mia Core','Desktop','Developer','Workspace','Capabilities','Code graph','Evolution','Experiments','Text skills']:
             if w<760 and page in ['Voice','Tasks','Notes','Settings','Mia Core']:
                 click("Sidebar")
             click(page)

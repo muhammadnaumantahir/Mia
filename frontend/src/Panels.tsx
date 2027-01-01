@@ -1,3 +1,4 @@
+import { Studio } from "./Studio";
 import { Desktop } from "./Desktop";
 import { Vision } from "./Vision";
 import { Knowledge, SourceMap } from "./Knowledge";
@@ -183,6 +184,7 @@ export function Core({ review }: { review: (s: string) => void }) {
           "Workspace",
           "Desktop",
           "Knowledge",
+          "Developer",
           "Capabilities",
           "Code graph",
           "Evolution",
@@ -194,7 +196,9 @@ export function Core({ review }: { review: (s: string) => void }) {
           </button>
         ))}
       </nav>
-      {tab === "Desktop" ? (
+      {tab === "Developer" ? (
+        <Studio />
+      ) : tab === "Desktop" ? (
         <Desktop />
       ) : tab === "Knowledge" ? (
         <Knowledge review={review} />

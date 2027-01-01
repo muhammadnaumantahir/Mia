@@ -117,3 +117,6 @@ def handoff(data:Handoff):
         return {"link":mail(data.address,data.title,data.body)}
     except ValueError as e:
         raise HTTPException(422,str(e))
+
+from mia.application.studio import router as studio_router
+app.include_router(studio_router)

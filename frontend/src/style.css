@@ -283,3 +283,4 @@ meter {
   }
 }
 fieldset{min-width:0;padding:0;border:0}fieldset input{max-width:100%}
+.source{font:14px/1.6 monospace;tab-size:4;background:#111c2d;resize:vertical;white-space:pre}
