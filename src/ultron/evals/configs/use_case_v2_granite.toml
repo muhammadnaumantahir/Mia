@@ -32,11 +32,6 @@ backend = "ultron-direct"
 max_samples = 30
 
 [[benchmarks]]
-name = "security_scanner"
-backend = "ultron-direct"
-max_samples = 30
-
-[[benchmarks]]
 name = "daily_digest"
 backend = "ultron-direct"
 max_samples = 30

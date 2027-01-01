@@ -270,7 +270,7 @@ exclude = [
 artifacts = ["/src/ultron/server/static/**"]
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/ultron"]
+packages = ["src/ultron", "src/nina"]
 artifacts = ["/src/ultron/server/static/**"]
 exclude = [
     "/src/ultron/agents/claude_code_runner",

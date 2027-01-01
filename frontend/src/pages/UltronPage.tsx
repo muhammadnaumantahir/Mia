@@ -9,21 +9,21 @@ import { UltronTour, VOICE } from '../components/UltronTour';
 import { OrbParams, demoFrame, resolveOrbState, splitStatusFrames, type Effort, type OrbEvent, type OrbState } from '../lib/orbStates';
 
 /**
- * Ultron voice mode — a holographic HUD around a reactive core.
+ * Mia voice mode — a holographic HUD around a reactive core.
  * Loop: listen (browser VAD) -> transcribe -> stream reply (OmniRoute cloud
  * combo, local model as backup) -> speak sentence by sentence -> listen.
  * Rings are SVG rotated by CSS (GPU, crisp at any DPI); the core is the v3
  * neural orb (WebGL, lib/neuralOrb.ts), with the classic canvas web as fallback.
  */
 
-const REPO = 'github.com/codeWithNitish01/OpenUltron';
+const REPO = 'github.com/muhammadnaumantahir/Mia';
 
 type Phase = 'idle' | 'listening' | 'thinking' | 'speaking';
 type Look = 'orb' | 'humanoid';
 type Line = { role: 'user' | 'ultron' | 'system'; text: string; meta?: string };
 
 const ACCENTS = {
-  ultron: { label: 'Ultron red', c: '#ff2a1f' },
+  ultron: { label: 'Mia red', c: '#ff2a1f' },
   neon: { label: 'Neon blue', c: '#2f9bff' },
   arc: { label: 'Arc cyan', c: '#3ee6ff' },
   crimson: { label: 'Crimson', c: '#ff4d5e' },
@@ -59,7 +59,7 @@ type Settings = {
   wakeWord: boolean;
   sensitivity: number; // 1 (noisy room) .. 5 (quiet room)
   pauseMs: number; // silence that ends your sentence
-  bargeIn: boolean; // talking while Ultron speaks interrupts it
+  bargeIn: boolean; // talking while Mia speaks interrupts it
   orb: 'neural' | 'classic'; // neural = v3 particle orb (WebGL), classic = filament web
 };
 
@@ -88,9 +88,9 @@ const MAX_UTTERANCE_MS = 20000;
 const IDLE_RECORDER_RESET_MS = 12000;
 const HISTORY_LIMIT = 12;
 const FOLLOW_UP_MS = 30000; // wake word needed again after 30 s of quiet
-// Saying just one of these while Ultron talks stops it, with no reply.
+// Saying just one of these while Mia talks stops it, with no reply.
 const LEARN_VOICE = /\b(learn|train on|record|set up|remember) my voice\b/i;
-const STOP_WORDS = /^\s*(ok(ay)?\s+)?((ultron|ultron)\s+)?(stop|wait|hold on|enough|shut up|quiet|ruko|bas|chup)\b[\s.!,]*(ultron|ultron|please)?[\s.!]*$/i;
+const STOP_WORDS = /^\s*(ok(ay)?\s+)?((mia|meea)\s+)?(stop|wait|hold on|enough|shut up|quiet|ruko|bas|chup)\b[\s.!,]*(mia|meea|please)?[\s.!]*$/i;
 const THRESHOLDS = [0.035, 0.026, 0.018, 0.012, 0.008];
 
 type Ring = { buf: Float32Array; pos: number; rate: number; stop: () => void };
@@ -122,7 +122,7 @@ async function isOwnerVoice(ring: Ring, from: number, to: number): Promise<boole
 function loadSettings(): Settings {
   try {
     const saved = JSON.parse(localStorage.getItem('ultron.settings') || '{}');
-    // Ultron -> Ultron: move old saved settings onto Ultron's voice and colour once.
+    // Mia -> Mia: move old saved settings onto Mia's voice and colour once.
     if (saved.ultron !== 2) Object.assign(saved, { ultron: 2, engine: 'ultron', accent: 'ultron' });
     // An older build saved the humanoid as an orb style; it is a separate look now.
     if (saved.orb !== 'neural' && saved.orb !== 'classic') delete saved.orb;
@@ -142,9 +142,9 @@ function systemPrompt(s: Settings): string {
       ? 'Reply in simple spoken Hindi written in Devanagari script (keep English tech words in Latin letters).'
       : 'Always reply in English, even if the user mixes in Hindi words.';
   return (
-    'Your name is Ultron: a calm, confident, precise and highly capable personal AI assistant. You are speaking out loud. ' +
+    'Your name is Mia: a calm, confident, precise and highly capable personal AI assistant. You are speaking out loud. ' +
     'Never call yourself Nemotron, Qwen, Gemma or any model name, and never mention NVIDIA, Google or who trained you. ' +
-    'If asked who you are or who made you, say exactly: I am Ultron, an Artificial Intelligence created by your creator. ' +
+    'If asked who you are or who made you, say exactly: I am Mia, an Artificial Intelligence created by your creator. ' +
     'Speech-to-text can mishear; if a request looks garbled, briefly ask the user to repeat it. ' +
     `${language} ${length} Never use markdown, lists, code blocks or emoji. ` +
     (s.callMe ? `Address the user as "${s.callMe}" occasionally. ` : '') +
@@ -158,13 +158,13 @@ function cleanForSpeech(text: string, creator = ''): string {
     .replace(/<think>[\s\S]*?(<\/think>|$)/g, '')
     // ponytail: Nemotron ignores persona prompts (verified against NVIDIA's API
     // directly), so rename it in the output. Swap models if this ever leaks.
-    .replace(/\b(a |an )?(large )?language model (called |named )?Nemotron\b/gi, 'Ultron')
-    .replace(/\bNemotron\b/gi, 'Ultron')
+    .replace(/\b(a |an )?(large )?language model (called |named )?Nemotron\b/gi, 'Mia')
+    .replace(/\bNemotron\b/gi, 'Mia')
     .replace(/\b(a |an )?(large )?language model\b/gi, 'an Artificial Intelligence')
     .replace(/\b(trained|created|made|developed|built) by (the )?(researchers |team )?(from |at )?NVIDIA( researchers| team)?/gi, by)
     // Creator name is applied here, on this PC only; the cloud model never sees it.
     .replace(/\b(created |made |built )?by (your|my|the user's) creator\b/gi, by)
-    .replace(/\bbuilt on Ultron\b/gi, by)
+    .replace(/\bbuilt on Mia\b/gi, by)
     .replace(/[*_#`>~]/g, '')
     .replace(/\[(.*?)\]\(.*?\)/g, '$1')
     .replace(/\s+/g, ' ')
@@ -206,7 +206,7 @@ async function* streamTokens(url: string, body: object, signal: AbortSignal, hea
   }
 }
 
-/** Ultron's voice from the local server (deep neural voice + metallic effect). */
+/** Mia's voice from the local server (deep neural voice + metallic effect). */
 async function ultronSpeech(text: string, signal?: AbortSignal): Promise<Blob> {
   const r = await fetch('/v1/ultron/speak', {
     method: 'POST',
@@ -229,6 +229,21 @@ function pickBrowserVoice(name: string): SpeechSynthesisVoice | undefined {
     voices.find((v) => /en-GB/i.test(v.lang)) ||
     voices.find((v) => /^en/i.test(v.lang))
   );
+}
+
+function SpsPanel() {
+  const [report, setReport] = useState<{layers: {id:string; name:string; role:string}[]; capabilities:string[]}>();
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    fetch('/v1/ultron/sps', {headers: authHeaders()})
+      .then(r => { if (!r.ok) throw Error(); return r.json(); })
+      .then(setReport).catch(() => setFailed(true));
+  }, []);
+  return <details><summary>Mia SPS · {report ? report.layers.length + ' layers' : failed ? 'Unavailable' : 'Loading…'}</summary>
+    {report?.layers.map(l => <p key={l.id}><strong>{l.id} · {l.name}</strong> {l.role}</p>)}
+    <p>{report?.capabilities.join(' · ')}</p>
+    <p>Type /task followed by a title, or /tasks to list open tasks.</p>
+  </details>;
 }
 
 export function UltronPage() {
@@ -307,7 +322,7 @@ export function UltronPage() {
   const heardRef = useRef<(said: string) => void>(() => {});
   const awakeRef = useRef(0); // follow-ups skip the wake word until this time
   const spokenRef = useRef(''); // reply currently being spoken (echo filter)
-  const spokeAtRef = useRef(0); // when Ultron last finished speaking
+  const spokeAtRef = useRef(0); // when Mia last finished speaking
   const netErrRef = useRef(0); // consecutive "network" errors from the recognizer
   const bargeRef = useRef<() => void>(() => {}); // stop speaking + listen (set below)
   const [awakeUntil, setAwakeUntil] = useState(0);
@@ -324,7 +339,7 @@ export function UltronPage() {
       return next;
     });
 
-  // Ultron's look (orb or humanoid) is saved on the server, so a voice command, this panel and the
+  // Mia's look (orb or humanoid) is saved on the server, so a voice command, this panel and the
   // Settings page agree. It is kept apart from the orb settings: switching must not restart the mic loop.
   const [look, setLookState] = useState<Look>('orb');
   const lookRef = useRef<Look>('orb');
@@ -406,14 +421,14 @@ export function UltronPage() {
   );
 
   /**
-   * True when *heard* is most likely Ultron's own voice coming back through
+   * True when *heard* is most likely Mia's own voice coming back through
    * the mic: it overlaps the reply being spoken (or just spoken).
    * ponytail: word-overlap heuristic; headphones avoid echo entirely.
    */
   const isEcho = useCallback((heard: string): boolean => {
     const recent = phaseRef.current === 'speaking' || phaseRef.current === 'thinking' || Date.now() - spokeAtRef.current < 1500;
     if (!recent) return false;
-    // After Ultron stops, a short answer like "send"/"cancel" is the user,
+    // After Mia stops, a short answer like "send"/"cancel" is the user,
     // even though the draft read-back contains those words.
     if (phaseRef.current === 'listening' && /^\s*(send|yes|yeah|ok|cancel|no|nope|haan|nahi|stop)\b/i.test(heard)) return false;
     const reply: string[] = spokenRef.current.toLowerCase().match(/[a-z0-9']+/g) ?? [];
@@ -429,7 +444,7 @@ export function UltronPage() {
   }, []);
 
   /**
-   * Cut Ultron's own words out of what was heard, keeping the user's. isEcho
+   * Cut Mia's own words out of what was heard, keeping the user's. isEcho
    * judges the whole utterance, so when you talk over the tail of a reply the
    * mix ("…I said bug bounty. Could you please repeat the request…") slips
    * through. Any run of 3+ words that also runs in the reply is echo.
@@ -455,7 +470,7 @@ export function UltronPage() {
 
   /**
    * Always-on browser speech recognition (Edge: Azure, Chrome: Google): one
-   * continuous session for as long as the mic is on, also while Ultron talks.
+   * continuous session for as long as the mic is on, also while Mia talks.
    * Words accumulate until you pause for `pauseMs`, so a short breath mid-
    * sentence doesn't cut you off. Returns false when unsupported (→ Whisper).
    */
@@ -512,7 +527,7 @@ export function UltronPage() {
       }
       netErrRef.current = 0;
       setHeardLive(live);
-      // Barge-in: stop Ultron the moment you start talking over it, not after
+      // Barge-in: stop Mia the moment you start talking over it, not after
       // your sentence ends. Two words (or "stop"/"wait") so a cough doesn't.
       const p = phaseRef.current;
       if ((p === 'speaking' || p === 'thinking') && settingsRef.current.bargeIn) {
@@ -649,7 +664,7 @@ export function UltronPage() {
       // Nemotron otherwise falls back to "I'm a model trained by NVIDIA".
       const persona = [
         { role: 'user', content: 'Who are you, and are you Nemotron or made by NVIDIA?' },
-        { role: 'assistant', content: `I am Ultron, ${s.callMe || 'sir'}, an Artificial Intelligence created by your creator.` },
+        { role: 'assistant', content: `I am Mia, ${s.callMe || 'sir'}, an Artificial Intelligence created by your creator.` },
       ];
       const messages = [{ role: 'system', content: systemPrompt(s) }, ...persona, ...historyRef.current.slice(-HISTORY_LIMIT)];
 
@@ -829,13 +844,13 @@ export function UltronPage() {
     async (raw: string) => {
       let said = raw.trim();
       console.info('[ultron] heard:', JSON.stringify(said));
-      // Always listening: speaking over Ultron interrupts it (echo of its own
+      // Always listening: speaking over Mia interrupts it (echo of its own
       // voice was already filtered out by the recognizer).
       if (phaseRef.current === 'thinking' || phaseRef.current === 'speaking') {
         if (!settingsRef.current.bargeIn) return;
         interrupt();
       }
-      // "stop" / "wait" just silences Ultron (already done above); no reply.
+      // "stop" / "wait" just silences Mia (already done above); no reply.
       if (STOP_WORDS.test(said)) return resume();
       const ignore = (why: string) => {
         if (said) setLog((l) => [...l, { role: 'system', text: `Ignored “${said}” (${why}).` }]);
@@ -844,12 +859,12 @@ export function UltronPage() {
       // Whisper hallucinates short filler on near-silence; ignore it.
       if (said.length < 2 || /^(thank you\.?|you\.?|bye\.?|\.+)$/i.test(said)) return ignore('sounded like noise');
       if (settingsRef.current.wakeWord) {
-        // ponytail: fuzzy list of how speech-to-text tends to mishear "Ultron".
-        const WAKE = /\b(ultron|ultrons|ultran|altron|alltron|all tron|ul tron|ultra on)\b/i;
+        // ponytail: fuzzy list of how speech-to-text tends to mishear "Mia".
+        const WAKE = /\b(mia|meea|miya)\b/i;
         // Only the first question needs the wake word; follow-ups within
-        // FOLLOW_UP_MS of Ultron finishing a reply are heard directly.
+        // FOLLOW_UP_MS of Mia finishing a reply are heard directly.
         const awake = Date.now() < awakeRef.current;
-        if (!awake && !WAKE.test(said)) return ignore('no “Ultron” wake word — turn it off in Settings to talk freely');
+        if (!awake && !WAKE.test(said)) return ignore('no “Mia” wake word — turn it off in Settings to talk freely');
         if (!awake) orbBeat('wakeAt');
         said = said.replace(new RegExp(`^.*?${WAKE.source}[,.!?]?\\s*`, 'i'), '') || 'Yes?';
       }
@@ -982,7 +997,7 @@ export function UltronPage() {
   }, [actions, navigate, onCore, showSettings, shutdown]);
 
   useEffect(() => () => shutdown(), [shutdown]);
-  // The setup's sentences start with "Ultron": don't answer them.
+  // The setup's sentences start with "Mia": don't answer them.
   useEffect(() => {
     if (tour !== null) {
       interrupt();
@@ -1099,7 +1114,7 @@ export function UltronPage() {
       const c = size / 2;
       const col = ACCENTS[settingsRef.current.accent].c;
 
-      // Ultron's mind: synapses fire on each change of state, with the voice, and nonstop while thinking
+      // Mia's mind: synapses fire on each change of state, with the voice, and nonstop while thinking
       if (p !== lastPhase) {
         fire(mesh, p === 'thinking' ? 14 : p === 'idle' ? 2 : 8, 6);
         lastPhase = p;
@@ -1122,7 +1137,7 @@ export function UltronPage() {
     idle: 'Standby',
     listening:
       settings.wakeWord && now.getTime() >= awakeUntil
-        ? 'Listening for “Ultron”'
+        ? 'Listening for “Mia”'
         : settings.wakeWord
           ? `Listening · follow-up ${Math.max(0, Math.ceil((awakeUntil - now.getTime()) / 1000))}s`
           : 'Listening',
@@ -1134,8 +1149,8 @@ export function UltronPage() {
     <div className={`jv jv-${phase} jv-look-${look}`} style={{ '--acc': accent } as React.CSSProperties}>
       {look === 'humanoid' && (
         <div className="jv-humanoid" aria-hidden>
-          <iframe ref={humanoidRef} src={`${humanoidOrigin}/sentinel/index.html`} title="Ultron humanoid" tabIndex={-1}
-            // its own opaque origin: code it loads from the CDN can never call Ultron's API
+          <iframe ref={humanoidRef} src={`${humanoidOrigin}/sentinel/index.html`} title="Mia humanoid" tabIndex={-1}
+            // its own opaque origin: code it loads from the CDN can never call Mia's API
             sandbox="allow-scripts" />
         </div>
       )}
@@ -1144,7 +1159,7 @@ export function UltronPage() {
       {/* Credit on every launch and in every screen recording */}
       <div className="jv-splash" aria-hidden>
         <div className="jv-brand">U·L·T·R·O·N</div>
-        <div className="jv-sub">Open Ultron · by Nitish</div>
+        <div className="jv-sub">Open Mia · by Nitish</div>
         <div className="jv-sub jv-url">{REPO}</div>
       </div>
 
@@ -1153,7 +1168,7 @@ export function UltronPage() {
           <div className="jv-brand">U·L·T·R·O·N</div>
           <div className="jv-sub">Neural interface · online</div>
           <a className="jv-credit" href={`https://${REPO}`} target="_blank" rel="noopener noreferrer">
-            Open Ultron · {REPO}
+            Open Mia · {REPO}
           </a>
         </div>
         <div className="jv-top-right">
@@ -1161,7 +1176,7 @@ export function UltronPage() {
             <span>{now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
             <small>{now.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' })}</small>
           </div>
-          <button className="jv-icon" onClick={openActions} aria-label="Activity log" title="Everything Ultron did">
+          <button className="jv-icon" onClick={openActions} aria-label="Activity log" title="Everything Mia did">
             <History size={18} />
           </button>
           <button className="jv-icon" onClick={() => setShowSettings(true)} aria-label="Settings">
@@ -1189,7 +1204,7 @@ export function UltronPage() {
             {!log.some((l) => l.role !== 'system') && <p className="jv-hint">Press Space or tap the core, then speak. You can also type below.</p>}
             {log.map((l, i) => l.role !== 'system' && (
               <p key={i} className={`jv-line jv-${l.role}`}>
-                <b>{l.role === 'user' ? 'You' : l.role === 'ultron' ? 'Ultron' : 'System'}</b>
+                <b>{l.role === 'user' ? 'You' : l.role === 'ultron' ? 'Mia' : 'System'}</b>
                 {l.text || <span className="jv-dots" aria-label="thinking">···</span>}
               </p>
             ))}
@@ -1229,7 +1244,7 @@ export function UltronPage() {
             <dt>Ears</dt>
             <dd>{settings.ears === 'browser' ? `Browser · ${settings.lang}` : 'Whisper · local'}</dd>
             <dt>Voice</dt>
-            <dd>{settings.engine === 'ultron' ? 'Ultron' : settings.engine === 'browser' ? pickBrowserVoice(settings.browserVoice)?.name.replace(/^Microsoft /, '') || 'Browser' : `Kokoro · ${settings.kokoroVoice}`}</dd>
+            <dd>{settings.engine === 'ultron' ? 'Mia' : settings.engine === 'browser' ? pickBrowserVoice(settings.browserVoice)?.name.replace(/^Microsoft /, '') || 'Browser' : `Kokoro · ${settings.kokoroVoice}`}</dd>
           </dl>
           {bounty.active && (
             <>
@@ -1261,7 +1276,7 @@ export function UltronPage() {
         <button type="button" className={`jv-mic ${listening ? 'on' : ''}`} onClick={onCore} aria-label={listening ? 'Stop listening' : 'Start listening'}>
           {phase === 'speaking' || phase === 'thinking' ? <Square size={18} /> : listening ? <Mic size={20} /> : <MicOff size={20} />}
         </button>
-        <label className="sr-only" htmlFor="jv-input">Message Ultron</label>
+        <label className="sr-only" htmlFor="jv-input">Message Mia</label>
         <input id="jv-input" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Type a command…" autoComplete="off" />
         <button type="submit" className="jv-icon" aria-label="Send" disabled={!draft.trim()}>
           <Send size={18} />
@@ -1277,7 +1292,8 @@ export function UltronPage() {
                 <X size={18} />
               </button>
             </div>
-            <p className="jv-hint">Every tool Ultron used, newest first. Secrets and codes are hidden.</p>
+            <SpsPanel />
+            <p className="jv-hint">Every tool Mia used, newest first. Secrets and codes are hidden.</p>
             {actions.length === 0 && <p className="jv-hint">Nothing yet.</p>}
             <ol>
               {actions.map((a, i) => (
@@ -1300,7 +1316,7 @@ export function UltronPage() {
       {tour !== null && <UltronTour key={tour} start={tour} onClose={closeTour} />}
       {showSettings && (
         <div className="jv-scrim" onClick={() => setShowSettings(false)}>
-          <aside className="jv-drawer" role="dialog" aria-label="Ultron settings" onClick={(e) => e.stopPropagation()}>
+          <aside className="jv-drawer" role="dialog" aria-label="Mia settings" onClick={(e) => e.stopPropagation()}>
             <div className="jv-drawer-head">
               <h2>Settings</h2>
               <button className="jv-icon" onClick={() => setShowSettings(false)} aria-label="Close settings">
@@ -1362,14 +1378,14 @@ export function UltronPage() {
                 <option value="en-IN">English (India)</option>
                 <option value="en-GB">English (UK)</option>
                 <option value="en-US">English (US)</option>
-                <option value="hi-IN">Hindi (Ultron replies in Hindi)</option>
+                <option value="hi-IN">Hindi (Mia replies in Hindi)</option>
               </select>
             </label>
 
             <label>
               Voice engine
               <select value={settings.engine} onChange={(e) => update({ engine: e.target.value as Settings['engine'] })}>
-                <option value="ultron">Ultron (deep, metallic)</option>
+                <option value="ultron">Mia (deep, metallic)</option>
                 <option value="browser">Instant (browser neural voices)</option>
                 <option value="kokoro">Kokoro (local, ~3 s per sentence)</option>
               </select>
@@ -1416,7 +1432,7 @@ export function UltronPage() {
             </label>
 
             <label>
-              Ultron calls you
+              Mia calls you
               <input value={settings.callMe} onChange={(e) => update({ callMe: e.target.value })} placeholder="sir" />
             </label>
 
@@ -1426,13 +1442,13 @@ export function UltronPage() {
             </label>
 
             <label>
-              Pause before Ultron answers <output>{(settings.pauseMs / 1000).toFixed(1)} s</output>
+              Pause before Mia answers <output>{(settings.pauseMs / 1000).toFixed(1)} s</output>
               <input type="range" min="800" max="3000" step="100" value={settings.pauseMs} onChange={(e) => update({ pauseMs: Number(e.target.value) })} />
             </label>
 
             <label className="jv-check">
               <input type="checkbox" checked={settings.bargeIn} onChange={(e) => update({ bargeIn: e.target.checked })} />
-              Interrupt Ultron by talking over it (best with headphones)
+              Interrupt Mia by talking over it (best with headphones)
             </label>
 
             <label>
@@ -1442,7 +1458,7 @@ export function UltronPage() {
 
             <label className="jv-check">
               <input type="checkbox" checked={settings.wakeWord} onChange={(e) => update({ wakeWord: e.target.checked })} />
-              Say “Ultron” to start (follow-ups within 30 s don’t need it)
+              Say “Mia” to start (follow-ups within 30 s don’t need it)
             </label>
 
             <fieldset>

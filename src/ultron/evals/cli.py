@@ -109,10 +109,6 @@ BENCHMARKS = {
         "category": "use-case",
         "description": "Bug-fix coding assistant (test-based)",
     },
-    "security_scanner": {
-        "category": "use-case",
-        "description": "Security vulnerability scanner",
-    },
     "daily_digest": {
         "category": "use-case",
         "description": "Daily briefing generation",
@@ -383,10 +379,6 @@ def _build_dataset(benchmark: str, subset: str | None = None):
         from ultron.evals.datasets.coding_assistant import CodingAssistantDataset
 
         return CodingAssistantDataset()
-    elif benchmark == "security_scanner":
-        from ultron.evals.datasets.security_scanner import SecurityScannerDataset
-
-        return SecurityScannerDataset()
     elif benchmark == "daily_digest":
         from ultron.evals.datasets.daily_digest import DailyDigestDataset
 
@@ -548,10 +540,6 @@ def _build_scorer(benchmark: str, judge_backend, judge_model: str):
         from ultron.evals.scorers.coding_assistant import CodingAssistantScorer
 
         return CodingAssistantScorer(judge_backend, judge_model)
-    elif benchmark == "security_scanner":
-        from ultron.evals.scorers.security_scanner import SecurityScannerScorer
-
-        return SecurityScannerScorer(judge_backend, judge_model)
     elif benchmark == "daily_digest":
         from ultron.evals.scorers.daily_digest import DailyDigestScorer
 

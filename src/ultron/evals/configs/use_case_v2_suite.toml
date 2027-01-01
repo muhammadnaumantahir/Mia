@@ -3,7 +3,7 @@
 
 [meta]
 name = "use-case-v2-suite"
-description = "Agent-focused benchmarks: coding_assistant, security_scanner, daily_digest, doc_qa, browser_assistant"
+description = "Agent-focused benchmarks: coding_assistant, daily_digest, doc_qa, browser_assistant"
 
 [defaults]
 temperature = 0.0
@@ -26,13 +26,6 @@ name = "coding_assistant"
 backend = "ultron-agent"
 agent = "native_react"
 tools = ["file_read", "code_interpreter", "shell_exec", "think"]
-max_samples = 30
-
-[[benchmarks]]
-name = "security_scanner"
-backend = "ultron-agent"
-agent = "native_react"
-tools = ["file_read", "shell_exec", "think", "code_interpreter"]
 max_samples = 30
 
 [[benchmarks]]
