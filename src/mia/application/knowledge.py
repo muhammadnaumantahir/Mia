@@ -37,3 +37,8 @@ def knowledge(q:Query,request:Request):
     if q.op=="graph":
         return graph([f.text for f in LocalFactStore().list() if f.trust==TRUST_TRUSTED])
     return library(q.name if q.op=="remove" else "")
+
+@router.get("/api/source-map")
+def modules():
+    from mia.sps.layers.knowledge.modules.code_knowledge_graph.parsing import source_map
+    return source_map()

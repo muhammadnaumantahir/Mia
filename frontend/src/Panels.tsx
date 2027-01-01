@@ -1,5 +1,5 @@
 import { Vision } from "./Vision";
-import { Knowledge } from "./Knowledge";
+import { Knowledge, SourceMap } from "./Knowledge";
 import { Audio, Lab, Desk } from "./Tools";
 import React, { useEffect, useRef, useState } from "react";
 import layers from "./layers";
@@ -208,7 +208,8 @@ export function Core({ review }: { review: (s: string) => void }) {
             value={filter}
             onChange={(e) => search(e.target.value)}
           />
-          <p>SPS component tree · source dependencies pending</p>
+          <SourceMap />
+          <p>SPS component tree</p>
           {layers
             .filter((l) =>
               JSON.stringify(l)

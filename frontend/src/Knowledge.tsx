@@ -153,3 +153,59 @@ export function Knowledge({ review }: { review: (s: string) => void }) {
     </>
   );
 }
+
+type ModuleInfo = {
+  module: string;
+  symbols: string[];
+  imports: string[];
+  usedBy: string[];
+};
+export function SourceMap() {
+  const [nodes, set] = useState<ModuleInfo[]>([]),
+    [selected, pick] = useState("mia.app"),
+    [error, warn] = useState("");
+  const node = nodes.find((n) => n.module === selected);
+  async function load() {
+    try {
+      const r = await fetch("/api/source-map");
+      if (!r.ok) throw Error();
+      set(await r.json());
+      warn("");
+    } catch {
+      warn("Start Mia’s backend to inspect Python modules.");
+    }
+  }
+  return (
+    <>
+      <button onClick={load}>Inspect Python dependencies</button>
+      {error && <p>{error}</p>}
+      {node && (
+        <>
+          <label>
+            Module
+            <select value={selected} onChange={(e) => pick(e.target.value)}>
+              {nodes.map((n) => (
+                <option key={n.module}>{n.module}</option>
+              ))}
+            </select>
+          </label>
+          {(["imports", "usedBy"] as const).map((k) => (
+            <section key={k}>
+              <b>{k === "imports" ? "Imports" : "Used by"}</b>
+              {node[k].map((n) => (
+                <button
+                  key={n}
+                  disabled={!nodes.some((x) => x.module === n)}
+                  onClick={() => pick(n)}
+                >
+                  {n}
+                </button>
+              ))}
+            </section>
+          ))}
+          <p>{node.symbols.join(" · ")}</p>
+        </>
+      )}
+    </>
+  );
+}

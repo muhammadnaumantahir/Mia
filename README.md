@@ -1,5 +1,5 @@
 # Mia
-Phase 1 follows Nina's desktop chat navigation and SPS manifest 1.2.0 (de5ee64). Chats, settings, tasks and notes persist in local browser storage. Voice supports microphone testing, local voice previews and dictation where the browser supports offline recognition. The SPS tree shows structure only. Empty packages reserve future ownership.
+Phase 1 follows Nina's desktop chat navigation and SPS manifest 1.2.0 (de5ee64). Chats, settings, tasks and notes persist in local browser storage. Voice supports microphone testing, local voice previews and dictation where the browser supports offline recognition. Code graph includes a read-only Python dependency explorer using Nina’s AST parser and OpenUltron graph storage. Empty packages reserve future ownership.
 
 Run git submodule update --init --recursive to populate OpenUltron at 881ddba. Keep upstream LICENSE and NOTICE with derived work. The app does not execute this reference checkout. Port only Nina features into src/mia and frontend in reviewed phases.
 

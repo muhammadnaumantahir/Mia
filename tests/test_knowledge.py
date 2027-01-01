@@ -44,3 +44,9 @@ class Knowledge(TestCase):
         result=self.call("search","automobile").json()
         self.assertEqual(result["mode"],"Hybrid")
         self.assertEqual(result["hits"][0]["text"],"car")
+
+    def test_source(self):
+        nodes={m["module"]:m for m in self.api.get("/api/source-map").json()}
+        self.assertIn("mia.brain",nodes["mia.app"]["imports"])
+        self.assertIn("mia.app",nodes["mia.brain"]["usedBy"])
+        self.assertIn("prepare",nodes["mia.brain"]["symbols"])
