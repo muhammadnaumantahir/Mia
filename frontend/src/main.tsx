@@ -1,4 +1,4 @@
-import { Models } from "./Tools";
+import { Models, Routing } from "./Tools";
 import React, { useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -24,6 +24,16 @@ function Mia() {
     [id, select] = useState(-1);
   const [draft, edit] = useState(""),
     [model, pick] = useSaved("model", "qwen3:4b");
+  const [provider, choose] = useSaved("provider", "ollama");
+  const [prefs, update] = useSaved("routing", {
+    coding: "",
+    urdu: "",
+    backup: "",
+    compact: false,
+    style: "Balanced",
+  });
+  const local = ["ollama", "colibri"].includes(provider);
+  const [route, report] = useState("");
   const [busy, wait] = useState(false),
     [error, warn] = useState(""),
     [page, go] = useState("Chat");
@@ -45,6 +55,7 @@ function Mia() {
     if (innerWidth < 760) collapse(true);
   }
   function chat(i: number) {
+    report("");
     select(i);
     edit("");
     warn("");
@@ -53,7 +64,23 @@ function Mia() {
   async function send() {
     if (busy || !draft.trim()) return;
     const next: Msg[] = [...messages, { role: "user", content: draft.trim() }];
+    if (!model) {
+      warn("Choose a model in Settings.");
+      return;
+    }
+    if (
+      !local &&
+      !confirm(
+        "Send this message and recent conversation, including any pasted files, to " +
+          provider +
+          " / " +
+          model +
+          "? Provider charges may apply.",
+      )
+    )
+      return;
     wait(true);
+    report("");
     warn("");
     abort.current = new AbortController();
     try {
@@ -61,10 +88,34 @@ function Mia() {
         signal: abort.current.signal,
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ model, messages: next.slice(-20) }),
+        body: JSON.stringify({
+          ...prefs,
+          provider,
+          approved: local ? "" : provider + ":" + model,
+          model,
+          messages: next.slice(-20),
+        }),
       });
-      if (!response.ok) throw Error();
-      const { content } = await response.json();
+      if (!response.ok) {
+        const data = await response.json();
+        warn(
+          typeof data.detail === "string"
+            ? data.detail
+            : "Check your model settings and message length.",
+        );
+        return;
+      }
+      const { content, route } = await response.json();
+      if (route)
+        report(
+          route.provider +
+            " · " +
+            route.model +
+            " · " +
+            route.ms +
+            " ms" +
+            (route.fallback ? " · fallback" : ""),
+        );
       const updated: Msg[] = [...next, { role: "assistant", content }];
       if (id < 0) {
         set([updated, ...chats]);
@@ -73,7 +124,7 @@ function Mia() {
       edit("");
     } catch {
       if (!abort.current.signal.aborted)
-        warn("Check the backend, Ollama and installed model in Settings.");
+        warn("Check Mia’s backend and provider settings.");
     } finally {
       wait(false);
     }
@@ -160,7 +211,7 @@ function Mia() {
           {page === "Chat" ? (
             <>
               <button className="model" onClick={() => open("Settings")}>
-                {model || "Choose model"}
+                {provider} · {model || "Choose model"}
               </button>
               {id >= 0 && (
                 <button
@@ -206,6 +257,7 @@ function Mia() {
                   {m.content}
                 </div>
               ))}
+              {route && <p>{route}</p>}
               {busy && <p role="status">Thinking…</p>}
               {error && <p role="alert">{error}</p>}
               <div
@@ -232,18 +284,48 @@ function Mia() {
               </label>
               <h2>Models & API</h2>
               <label>
-                Local Ollama model
+                Provider
+                <select
+                  disabled={busy}
+                  value={provider}
+                  onChange={(e) => {
+                    choose(e.target.value);
+                    pick("");
+                    update({ ...prefs, coding: "", urdu: "", backup: "" });
+                  }}
+                >
+                  {[
+                    "ollama",
+                    "colibri",
+                    "openai",
+                    "groq",
+                    "openrouter",
+                    "gemini",
+                    "anthropic",
+                    "mistral",
+                    "deepseek",
+                  ].map((v) => (
+                    <option key={v}>{v}</option>
+                  ))}
+                </select>
+              </label>
+              {!local && (
+                <p>
+                  Cloud · Set MIA_{provider.toUpperCase()}_KEY on the backend.
+                  Confirm each message before sending.
+                </p>
+              )}
+              <label>
+                {provider === "ollama" ? "Local Ollama model" : "Model ID"}
                 <input
                   value={model}
                   onChange={(e) => pick(e.target.value.trim())}
                 />
               </label>
-              <Models pick={pick} />
+              <Models key={provider} provider={provider} pick={pick} />
+              <Routing local={local} prefs={prefs} update={update} />
               <button onClick={() => open("Voice")}>Voice & audio</button>
-              <p>
-                Use an installed model tag. Chats, tasks and notes are stored in
-                this browser profile.
-              </p>
+              <p>Chats, tasks and notes are stored in this browser profile.</p>
               <button
                 disabled={busy || !chats.length}
                 onClick={() => {

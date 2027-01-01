@@ -21,3 +21,12 @@ Open the displayed local URL. Set the exact installed Ollama tag in Settings. Fo
 Settings can discover installed Ollama tags. Core includes local file preview and draft handoff, a searchable manifest, text transformations, default history and local checks. Generated revisions, live dependency analysis, SPS trials and native OS controls are pending. Browser storage is local and unencrypted.
 
 Build frontend, serve frontend/dist on 127.0.0.1 port 5201 and run python tests/ui_smoke.py with Playwright and CHROME pointing to Chromium. The test uses simulated API responses and expects microphone access to be unavailable.
+
+## Brain and model gateway
+Settings → Models & API → Brain & routing controls response style, low memory and optional local coding, Urdu and backup tags. Coding terms take precedence over Urdu script. Local order is specialist, primary, backup, skipping duplicates. Compact mode limits history to six messages / 6,000 characters and requests up to 384 output tokens. Recent requests retains 50 metadata records in process memory.
+
+Ollama uses loopback port 11434 and Colibri uses 8000. Use trusted local engines and local weights only. For strict offline Ollama operation disable its cloud features. The gateway cannot control downstream forwarding by an engine.
+
+For optional cloud access set MIA_<PROVIDER>_KEY in the backend environment (uppercase OPENAI, GROQ, OPENROUTER, GEMINI, ANTHROPIC, MISTRAL or DEEPSEEK). Restart the backend. Find models contacts the selected service. Chat confirmation covers the current model and recent conversation. The approval field binds the UI selection, not client authentication. Keep the API on trusted loopback only. No automatic cloud fallback. Chat responses are buffered.
+
+Run with PYTHONPATH=src using python -m unittest discover -s tests -p test_chat.py. Provider tests use mock responses and one loopback HTTP fixture. Live model availability and provider-specific model options require separate verification.

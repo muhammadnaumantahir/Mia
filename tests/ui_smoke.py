@@ -34,11 +34,21 @@ with sync_playwright() as pw:
     p.get_by_label("Choose file").set_input_files(dict(name="demo.txt",mimeType="text/plain",buffer=b"demo"))
     click("Add to chat")
     assert p.locator("textarea").input_value()=="demo"
-    p.route("**/api/models",lambda r:r.fulfill(json=["local-test"]))
+    p.route("**/api/models*",lambda r:r.fulfill(json=["local-test"]))
     click("Settings");click("Find models");click("local-test")
     assert p.get_by_label("Local Ollama model").input_value()=="local-test"
     click("Voice & audio");click("Test microphone")
     p.get_by_text("Microphone unavailable",exact=False).wait_for()
+    click('Settings')
+    p.get_by_text('Brain & routing').click()
+    p.get_by_label('Low memory').check()
+    p.get_by_label('Coding model').fill('coder')
+    p.locator('select').first.select_option('groq')
+    p.get_by_label('Model ID').fill('demo')
+    click('Back to chat')
+    p.once('dialog',lambda dialog:dialog.dismiss())
+    click('Send')
+    assert p.locator('textarea').input_value()=='demo'
     for w in [1280,960,390]:
         p.set_viewport_size(dict(width=w,height=720))
         p.reload()

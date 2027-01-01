@@ -1,14 +1,20 @@
 import React, { useState, useEffect } from "react";
 import { useSaved } from "./Panels";
 import layers from "./layers";
-export function Models({ pick }: { pick: (s: string) => void }) {
+export function Models({
+  pick,
+  provider,
+}: {
+  provider: string;
+  pick: (s: string) => void;
+}) {
   const [names, set] = useState<string[]>([]),
     [info, status] = useState("");
   async function refresh() {
     status("Connecting…");
     set([]);
     try {
-      const r = await fetch("/api/models", {
+      const r = await fetch("/api/models?provider=" + provider, {
         signal: AbortSignal.timeout(7000),
       });
       if (!r.ok) throw Error();
@@ -16,7 +22,7 @@ export function Models({ pick }: { pick: (s: string) => void }) {
       set(list);
       status(list.length ? "Choose an installed model" : "No installed models");
     } catch {
-      status("Start Mia’s backend and Ollama, then retry.");
+      status("Check Mia’s backend and provider configuration.");
     }
   }
   return (
@@ -306,5 +312,88 @@ export function Lab({ tab }: { tab: string }) {
           </div>
         ))}
     </>
+  );
+}
+type Preferences = {
+  coding: string;
+  urdu: string;
+  backup: string;
+  compact: boolean;
+  style: string;
+};
+type Route = {
+  provider: string;
+  model: string;
+  task: string;
+  ok: boolean;
+  ms: number;
+};
+export function Routing({
+  local,
+  prefs,
+  update,
+}: {
+  local: boolean;
+  prefs: Preferences;
+  update: (p: Preferences) => void;
+}) {
+  const [events, set] = useState<Route[]>([]),
+    [note, say] = useState("");
+  return (
+    <details>
+      <summary>Brain & routing</summary>
+      <label>
+        Response style
+        <select
+          value={prefs.style}
+          onChange={(e) => update({ ...prefs, style: e.target.value })}
+        >
+          {["Balanced", "Concise", "Detailed"].map((v) => (
+            <option key={v}>{v}</option>
+          ))}
+        </select>
+      </label>
+      <label>
+        Low memory
+        <input
+          type="checkbox"
+          checked={prefs.compact}
+          onChange={(e) => update({ ...prefs, compact: e.target.checked })}
+        />
+      </label>
+      {local &&
+        (["coding", "urdu", "backup"] as const).map((k) => (
+          <label key={k}>
+            {k === "urdu" ? "Urdu" : k === "coding" ? "Coding" : "Backup"} model
+            <input
+              value={prefs[k]}
+              placeholder="Optional"
+              onChange={(e) => update({ ...prefs, [k]: e.target.value.trim() })}
+            />
+          </label>
+        ))}
+      <button
+        onClick={async () => {
+          try {
+            const r = await fetch("/api/routes");
+            if (!r.ok) throw Error();
+            const rows = await r.json();
+            set(rows);
+            say(rows.length ? "" : "No requests this session.");
+          } catch {
+            say("History unavailable.");
+          }
+        }}
+      >
+        Recent requests
+      </button>
+      <p>{note}</p>
+      {events.map((e, i) => (
+        <div className="row" key={i}>
+          {e.provider} · {e.model} · {e.task} · {e.ok ? "OK" : "Failed"} ·{" "}
+          {e.ms} ms
+        </div>
+      ))}
+    </details>
   );
 }
