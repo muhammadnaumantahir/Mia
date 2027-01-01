@@ -1,3 +1,4 @@
+import { Speech } from "./Speech";
 import { Vault, readReply } from "./Gateway";
 import { Models, Routing } from "./Tools";
 import React, { useRef, useState } from "react";
@@ -279,6 +280,9 @@ function Mia() {
                 <div className="message" key={i}>
                   <b>{m.role === "user" ? "You" : "Mia"}</b>
                   {m.content}
+                  {m.role === "assistant" &&
+                    i === messages.length - 1 &&
+                    !busy && <Speech key={id} text={m.content} />}
                 </div>
               ))}
               {route && <p>{route}</p>}

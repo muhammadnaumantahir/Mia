@@ -12,6 +12,19 @@ with sync_playwright() as pw:
     click('Skip')
     click('Send')
     p.get_by_text('Hello there',exact=False).first.wait_for()
+    p.evaluate("""() => {
+      window.SpeechSynthesisUtterance=class {constructor(text){this.text=text}}
+      Object.defineProperty(window,'speechSynthesis',{value:{
+        getVoices:()=>[{voiceURI:'test',localService:true,lang:'en-US'}],
+        speak:s=>window.spoken=s.text,pause:()=>{},resume:()=>{},cancel:()=>{},
+        addEventListener:()=>{},removeEventListener:()=>{}
+      }})
+    }""")
+    click("Read aloud")
+    assert p.evaluate("window.spoken")=="Hello there"
+    click("Pause"); click("Resume"); click("Stop")
+    click("Read aloud"); p.keyboard.press("Escape")
+    p.get_by_text("Read aloud").wait_for()
     for name in ['Tasks','Notes']:
         click(name)
         p.get_by_label(name,exact=True).fill('test')
