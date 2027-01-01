@@ -1,1 +1,0 @@
-"""Nina voice component."""
