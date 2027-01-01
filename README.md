@@ -38,3 +38,8 @@ Adapted OpenUltron 881ddba Faster-Whisper, speech contracts and audio context re
 
 ## Personal memory
 Settings → Personal memory saves explicitly entered facts to ~/.mia/memory_facts.jsonl in plaintext using the adapted OpenUltron 881ddba store. Opt-in local chat recall uses up to three lexical matches. Cloud requests do not retrieve facts directly, but prior replies may repeat them. Forget removes the saved fact only. There is no automatic extraction or semantic indexing yet.
+
+## Knowledge
+Settings → Suggest memories runs the local Ollama extractor on new short user turns. Suggestions stay in session until approved or dismissed. Only approved facts become recallable. Mia Core → Knowledge indexes explicit files under ~/.mia/knowledge.sqlite. Re-index by name to replace. Maximum 8 MB, 200 PDF pages, one million extracted characters, 256 chunks per file. Text PDFs only. Install nomic-embed-text in local Ollama before indexing for hybrid cosine/keyword retrieval. Without embeddings re-index after setup. Search results can be added to a draft for review. The topic graph derives mentions from frequent terms in indexed documents and approved facts, not inferred causal relationships. It is separate from the SPS component tree.
+
+Uses OpenUltron 881ddba memory extractor, chunking, embeddings and graph code adapted under L4. See third_party/OpenUltron.

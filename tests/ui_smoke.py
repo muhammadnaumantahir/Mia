@@ -32,6 +32,21 @@ with sync_playwright() as pw:
         click('Remove')
     click('Mia Core')
     click('Code graph')
+    def knowledge(route):
+        op=route.request.post_data_json["op"]
+        route.fulfill(json={"list":[],"index":{"semantic":True},"search":{"mode":"Hybrid","hits":[dict(name="test.txt",page=1,chunk=1,text="Mia knowledge")]},"graph":[dict(topic="mia",sources=["test.txt"])]}[op])
+    p.route("**/api/knowledge",knowledge)
+    click("Knowledge")
+    p.get_by_label("Index document").set_input_files(dict(name="test.txt",mimeType="text/plain",buffer=b"Mia knowledge"))
+    p.get_by_text("Semantic index ready").wait_for()
+    p.get_by_placeholder("Search documents").fill("Mia")
+    click("Search")
+    p.get_by_text("test.txt · p. 1 · passage 1").click()
+    p.get_by_text("Mia knowledge",exact=True).wait_for()
+    click("Knowledge graph")
+    p.get_by_text("mia · 1").click()
+    p.get_by_text("↳ test.txt").wait_for()
+    click('Code graph')
     assert p.locator('details').count()==10
     for name in ['Evolution','Experiments','Text skills','Settings','Voice','Back to chat']: click(name)
     click('Mia Core'); click('Workspace'); click('Text skills')

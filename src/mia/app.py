@@ -90,3 +90,6 @@ def memory(change:Revision,request:Request):
     elif change.operation=="forget":
         store.forget(change.text)
     return [f.text for f in store.list() if f.trust==TRUST_TRUSTED]
+
+from mia.application.knowledge import router as knowledge_router
+app.include_router(knowledge_router)

@@ -1,3 +1,4 @@
+import { Knowledge } from "./Knowledge";
 import { Audio, Lab, Desk } from "./Tools";
 import React, { useEffect, useRef, useState } from "react";
 import layers from "./layers";
@@ -178,6 +179,7 @@ export function Core({ review }: { review: (s: string) => void }) {
       <nav>
         {[
           "Workspace",
+          "Knowledge",
           "Capabilities",
           "Code graph",
           "Evolution",
@@ -189,7 +191,9 @@ export function Core({ review }: { review: (s: string) => void }) {
           </button>
         ))}
       </nav>
-      {tab === "Workspace" ? (
+      {tab === "Knowledge" ? (
+        <Knowledge review={review} />
+      ) : tab === "Workspace" ? (
         <Desk review={review} />
       ) : tab === "Text skills" ? (
         <Lab key={tab} tab={tab} />

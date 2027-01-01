@@ -1,3 +1,4 @@
+import { knowledge } from "./Knowledge";
 import { Memory } from "./Memory";
 import { HandsFree } from "./HandsFree";
 import { Speech } from "./Speech";
@@ -37,6 +38,8 @@ function Mia() {
     style: "Balanced",
   });
   const local = ["ollama", "colibri"].includes(provider);
+  const [extract, enable] = useSaved("extract", false),
+    [pending, suggest] = useState<string[]>([]);
   const [recall, toggleRecall] = useSaved("recall", false);
   const [alternate, chooseAlt] = useState(""),
     [altModel, typeAlt] = useState(""),
@@ -144,6 +147,15 @@ function Mia() {
             " ms" +
             (route.fallback ? " · fallback" : ""),
         );
+      if (provider === "ollama" && extract)
+        void knowledge("extract", draft, "", model)
+          .then((facts: string[]) => {
+            if (JSON.parse(localStorage.getItem("mia.extract") || "false"))
+              suggest((old) =>
+                Array.from(new Set([...old, ...facts])).slice(-12),
+              );
+          })
+          .catch(() => warn("Memory suggestions unavailable."));
       const updated: Msg[] = [...next, { role: "assistant", content }];
       if (id < 0) {
         set([updated, ...chats]);
@@ -289,6 +301,11 @@ function Mia() {
                     !busy && <Speech key={id} text={m.content} />}
                 </div>
               ))}
+              {!!pending.length && (
+                <button onClick={() => open("Settings")}>
+                  Review suggested memories ({pending.length})
+                </button>
+              )}
               {route && <p>{route}</p>}
               {busy && (
                 <div className="message" role="status">
@@ -321,7 +338,51 @@ function Mia() {
                   onChange={(e) => rename(e.target.value)}
                 />
               </label>
-              <Memory enabled={recall} toggle={toggleRecall} />
+              <label>
+                Suggest memories from Ollama chats
+                <input
+                  type="checkbox"
+                  checked={extract}
+                  onChange={(e) => {
+                    enable(e.target.checked);
+                    suggest([]);
+                  }}
+                />
+              </label>
+              {extract &&
+                pending.map((f) => (
+                  <div key={f} className="row">
+                    <span>{f}</span>
+                    <button
+                      onClick={async () => {
+                        const r = await fetch("/api/memory", {
+                          method: "POST",
+                          headers: {
+                            "Content-Type": "application/json",
+                            "X-Mia-Memory": "1",
+                          },
+                          body: JSON.stringify({ operation: "save", text: f }),
+                        }).catch(() => null);
+                        if (r?.ok) suggest((old) => old.filter((x) => x !== f));
+                        else alert("Could not save fact.");
+                      }}
+                    >
+                      Approve fact
+                    </button>
+                    <button
+                      onClick={() =>
+                        suggest((old) => old.filter((x) => x !== f))
+                      }
+                    >
+                      Dismiss
+                    </button>
+                  </div>
+                ))}
+              <Memory
+                key={pending.length}
+                enabled={recall}
+                toggle={toggleRecall}
+              />
               <h2>Models & API</h2>
               <label>
                 Provider
