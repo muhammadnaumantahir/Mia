@@ -20,3 +20,12 @@ def reply(turn: Turn):
         return {"content":chat(turn.model,messages+[m.model_dump() for m in turn.messages])}
     except (OSError, ValueError, KeyError, TypeError):
         raise HTTPException(503,"Check Ollama and the installed model name.")
+
+
+@app.get("/api/models")
+def models():
+    from mia.integrations.ai.providers.ollama.client import installed_models
+    try:
+        return installed_models()
+    except (OSError, ValueError, KeyError, TypeError):
+        raise HTTPException(503, "Ollama unavailable")

@@ -218,3 +218,67 @@ label input {
     padding: 8px;
   }
 }
+article {
+  padding: 0 4px 20px;
+  min-height: 0;
+}
+article > input,
+select {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+select,
+output,
+pre {
+  border: 1px solid #2a374a;
+  background: #111c2d;
+  border-radius: 12px;
+  padding: 12px;
+  color: #e4f5ff;
+}
+output,
+pre {
+  display: block;
+  white-space: pre-wrap;
+  max-height: 36vh;
+  overflow: auto;
+}
+output:empty {
+  display: none;
+}
+article img {
+  max-width: 100%;
+  max-height: 50vh;
+}
+article button:not(nav button) {
+  color: #82e4ff;
+}
+label select {
+  max-width: 62%;
+}
+button:focus-visible,
+summary:focus-visible {
+  outline: 2px solid #60d8ff;
+}
+.hero button {
+  margin: 6px auto;
+}
+meter {
+  width: 60%;
+}
+@media (max-width: 759px) {
+  .row,
+  label {
+    flex-wrap: wrap;
+    padding: 10px;
+  }
+  aside {
+    max-width: 90vw;
+  }
+  ul {
+    padding-left: 18px;
+  }
+  .hero {
+    padding-top: 3vh;
+  }
+}

@@ -24,9 +24,28 @@ with sync_playwright() as pw:
     click('Mia Core'); click('Workspace'); click('Text skills')
     p.get_by_placeholder('Enter text').fill('Hello World')
     assert p.locator('output').inner_text()=='hello-world'
+    p.locator("select").select_option("Uppercase")
+    click("Review default"); click("Approve"); click("Evolution")
+    p.once("dialog",lambda d:d.accept())
+    click("Restore")
+    click("Experiments");click("Run checks")
+    assert p.get_by_text("Passed", exact=False).count()==4
+    click("Workspace")
+    p.get_by_label("Choose file").set_input_files(dict(name="demo.txt",mimeType="text/plain",buffer=b"demo"))
+    click("Add to chat")
+    assert p.locator("textarea").input_value()=="demo"
+    p.route("**/api/models",lambda r:r.fulfill(json=["local-test"]))
+    click("Settings");click("Find models");click("local-test")
+    assert p.get_by_label("Local Ollama model").input_value()=="local-test"
+    click("Voice & audio");click("Test microphone")
+    p.get_by_text("Microphone unavailable",exact=False).wait_for()
     for w in [1280,960,390]:
         p.set_viewport_size(dict(width=w,height=720))
         p.reload()
         p.locator('textarea').wait_for()
-        assert p.evaluate('document.body.scrollWidth<=innerWidth')
+        for page in ['Voice','Tasks','Notes','Settings','Mia Core','Workspace','Capabilities','Code graph','Evolution','Experiments','Text skills']:
+            if w<760 and page in ['Voice','Tasks','Notes','Settings','Mia Core']:
+                click("Sidebar")
+            click(page)
+            assert p.evaluate('document.body.scrollWidth<=innerWidth && document.querySelector("article").scrollWidth<=document.querySelector("article").clientWidth+1'),(w,page)
     print('passed')

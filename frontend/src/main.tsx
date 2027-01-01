@@ -1,3 +1,4 @@
+import { Models } from "./Tools";
 import React, { useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -32,6 +33,13 @@ function Mia() {
   const abort = useRef<AbortController | null>(null);
   const [ready, finish] = useSaved("setup", false);
   const messages = chats[id] ?? [];
+  function review(s: string) {
+    if (busy) return alert("Wait for the current reply.");
+    if (draft.length + s.length + (draft ? 1 : 0) > 16000)
+      return alert("Make room in your draft first.");
+    edit(draft ? draft + "\n" + s : s);
+    open("Chat");
+  }
   function open(p: string) {
     go(p);
     if (innerWidth < 760) collapse(true);
@@ -208,9 +216,9 @@ function Mia() {
               />
             </>
           ) : page === "Voice" ? (
-            <Voice />
+            <Voice review={review} />
           ) : page === "Mia Core" ? (
-            <Core />
+            <Core review={review} />
           ) : page === "Settings" ? (
             <>
               <h2>General</h2>
@@ -230,6 +238,8 @@ function Mia() {
                   onChange={(e) => pick(e.target.value.trim())}
                 />
               </label>
+              <Models pick={pick} />
+              <button onClick={() => open("Voice")}>Voice & audio</button>
               <p>
                 Use an installed model tag. Chats, tasks and notes are stored in
                 this browser profile.

@@ -1,3 +1,4 @@
+import { Audio, Lab, Desk } from "./Tools";
 import React, { useEffect, useRef, useState } from "react";
 import layers from "./layers";
 import { Trash2, Mic, Square } from "lucide-react";
@@ -35,7 +36,7 @@ export function Ribbon() {
     </svg>
   );
 }
-export function Voice() {
+export function Voice({ review }: { review: (s: string) => void }) {
   const [status, set] = useState("Ready for a microphone test"),
     [active, on] = useState(false);
   const meter = useRef<HTMLMeterElement>(null),
@@ -99,7 +100,7 @@ export function Voice() {
         {active ? <Square /> : <Mic />}
         {active ? "Stop" : "Test microphone"}
       </button>
-      <p>Voice transcription is not connected yet.</p>
+      {!active && <Audio review={review} />}
     </section>
   );
 }
@@ -169,7 +170,8 @@ function Tree({ nodes }: { nodes: Branch[] }) {
     </ul>
   );
 }
-export function Core() {
+export function Core({ review }: { review: (s: string) => void }) {
+  const [filter, search] = useState("");
   const [tab, show] = useState("Capabilities");
   return (
     <>
@@ -188,21 +190,32 @@ export function Core() {
         ))}
       </nav>
       {tab === "Workspace" ? (
-        <Workspace kind="Notes" />
+        <Desk review={review} />
       ) : tab === "Text skills" ? (
-        <Skills />
+        <Lab key={tab} tab={tab} />
       ) : tab === "Code graph" ? (
         <>
+          <input
+            placeholder="Find component"
+            value={filter}
+            onChange={(e) => search(e.target.value)}
+          />
           <p>SPS component tree · source dependencies pending</p>
-          {layers.map((l) => (
-            <details key={l.key}>
-              <summary>
-                {l.layer_id}　{l.name}
-              </summary>
-              <p>{l.responsibility}</p>
-              <Tree nodes={l.subcomponents} />
-            </details>
-          ))}
+          {layers
+            .filter((l) =>
+              JSON.stringify(l)
+                .toLowerCase()
+                .includes(filter.toLowerCase().replaceAll(" ", "_")),
+            )
+            .map((l) => (
+              <details key={l.key} open={!!filter}>
+                <summary>
+                  {l.layer_id}　{l.name}
+                </summary>
+                <p>{l.responsibility}</p>
+                <Tree nodes={l.subcomponents} />
+              </details>
+            ))}
         </>
       ) : tab === "Capabilities" ? (
         [
@@ -216,41 +229,8 @@ export function Core() {
           </div>
         ))
       ) : (
-        <p>{tab} will appear here when the SPS runtime is connected.</p>
+        <Lab key={tab} tab={tab} />
       )}
-    </>
-  );
-}
-function Skills() {
-  const [input, type] = useState("");
-  const [mode, choose] = useState("Slug");
-  const result =
-    mode === "Slug"
-      ? input
-          .trim()
-          .toLowerCase()
-          .replace(/[^\p{L}\p{N}]+/gu, "-")
-          .replace(/^-|-$/g, "")
-      : mode === "Uppercase"
-        ? input.toUpperCase()
-        : input.trim().replace(/\s+/g, " ");
-  return (
-    <>
-      <label>
-        Text operation
-        <select value={mode} onChange={(e) => choose(e.target.value)}>
-          {["Slug", "Uppercase", "Normalize spaces"].map((x) => (
-            <option key={x}>{x}</option>
-          ))}
-        </select>
-      </label>
-      <textarea
-        rows={5}
-        placeholder="Enter text"
-        value={input}
-        onChange={(e) => type(e.target.value)}
-      />
-      <output>{result}</output>
     </>
   );
 }

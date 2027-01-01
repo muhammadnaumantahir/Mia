@@ -13,3 +13,16 @@ def test_chat():
             assert e.status_code==503
         else:
             raise AssertionError()
+
+
+def test_models():
+    from mia.app import models
+    with patch("mia.integrations.ai.providers.ollama.client.installed_models",return_value=["local"]):
+        assert models()==["local"]
+    with patch("mia.integrations.ai.providers.ollama.client.installed_models",side_effect=OSError):
+        try:
+            models()
+        except HTTPException as e:
+            assert e.status_code==503
+        else:
+            raise AssertionError()
