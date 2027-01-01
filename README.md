@@ -53,3 +53,6 @@ Install requirements.txt, set $env:MIA_DESKTOP="1" in PowerShell before launchin
 Open Calculator, Notepad, Paint, HTTPS addresses and user folders. Focus, click, move the pointer, scroll or send one navigation key to a selected window. Coordinates are client-relative. Typing supports a limited ASCII set in Notepad. Avoid unsaved or sensitive windows. Input may have irreversible effects. Hold Escape to interrupt typing.
 
 Copy or move a supported document or image up to 32 MiB between existing folders under Desktop, Documents and Downloads. No overwrite. Undo is available in the same panel for 60 seconds and checks file identity and content. Native input adapted from OpenUltron 881ddba desktop_control.py. See third_party/OpenUltron.
+
+## Tasks
+Local browser tasks support due dates, editing, completion, dismissal and ten-minute snooze. Reminders appear while Mia is open, including overdue items on launch. Edit or share prepares a 30-minute local-time ICS download or opens a single-recipient email draft using Nina's agenda exchange module. No automatic sends or cloud calendar sync.

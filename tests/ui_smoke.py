@@ -28,7 +28,12 @@ with sync_playwright() as pw:
     for name in ['Tasks','Notes']:
         click(name)
         p.get_by_label(name,exact=True).fill('test')
+        if name=='Tasks':p.get_by_label('New reminder').fill('2020-01-01T11:00')
         click('Add')
+        if name=='Tasks':
+            click('Snooze 10 min')
+            assert p.get_by_role('alert').count()==0
+            p.get_by_label('Complete task').check()
         click('Remove')
     click('Mia Core')
     def desktop(route):

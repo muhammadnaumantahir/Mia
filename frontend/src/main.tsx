@@ -1,3 +1,4 @@
+import { Agenda } from "./Agenda";
 import { knowledge } from "./Knowledge";
 import { Memory } from "./Memory";
 import { HandsFree } from "./HandsFree";
@@ -275,7 +276,8 @@ function Mia() {
             </button>
           )}
         </header>
-        <article key={page}>
+        <Agenda visible={page === "Tasks"} />
+        <article key={page} hidden={page === "Tasks"}>
           {page === "Chat" ? (
             <>
               {!messages.length && (
@@ -478,7 +480,7 @@ function Mia() {
                 Clear chats
               </button>
             </>
-          ) : (
+          ) : page === "Tasks" ? null : (
             <Workspace kind={page} />
           )}
         </article>

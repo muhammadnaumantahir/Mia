@@ -99,3 +99,21 @@ app.include_router(vision_router)
 
 from mia.application.desktop import router as desktop_router
 app.include_router(desktop_router)
+
+from mia.sps.layers.cognitive.modules.task_planning.agenda.exchange import calendar,mail
+
+class Handoff(BaseModel):
+    kind: Literal["calendar","mail"]
+    title: str = Field(max_length=500)
+    due: str = ""
+    address: str = ""
+    body: str = Field(default="",max_length=1500)
+
+@app.post("/api/handoff")
+def handoff(data:Handoff):
+    try:
+        if data.kind=="calendar":
+            return {"ics":calendar(data.title,data.due,30,data.body)}
+        return {"link":mail(data.address,data.title,data.body)}
+    except ValueError as e:
+        raise HTTPException(422,str(e))
