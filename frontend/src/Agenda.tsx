@@ -1,3 +1,4 @@
+import { priority } from "./Priority";
 import React, { useState, useEffect } from "react";
 import { Trash2 } from "lucide-react";
 import { useSaved } from "./Panels";
@@ -10,6 +11,10 @@ type Task = {
   silent?: boolean;
 };
 export function Agenda({ visible }: { visible: boolean }) {
+  const [classification, classify] = useState<{
+    list: Task[];
+    labels: string[];
+  }>();
   const [tasks, save] = useSaved<Task[]>("Tasks", []);
   const [title, type] = useState(""),
     [due, date] = useState(""),
@@ -26,6 +31,9 @@ export function Agenda({ visible }: { visible: boolean }) {
   function update(i: number, values: Partial<Task>) {
     save(tasks.map((t, j) => (i === j ? { ...t, ...values } : t)));
   }
+  useEffect(() => {
+    classify(undefined);
+  }, [visible]);
   const alarm = tasks.findIndex(
     (t) =>
       !t.done && !t.silent && t.due && now >= (t.until ?? Date.parse(t.due)),
@@ -83,6 +91,29 @@ export function Agenda({ visible }: { visible: boolean }) {
       {visible && (
         <article>
           <h2>Tasks</h2>
+          {tasks.length > 0 && (
+            <button
+              onClick={async () => {
+                warn("");
+                try {
+                  const data = await priority("classify", {
+                    rows: tasks.map(({ due, done }) => ({
+                      due: due || "",
+                      done,
+                    })),
+                  });
+                  classify({ list: tasks, labels: data.labels });
+                } catch (e) {
+                  classify(undefined);
+                  warn(
+                    e instanceof Error ? e.message : "Priority unavailable.",
+                  );
+                }
+              }}
+            >
+              Check priority
+            </button>
+          )}
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -134,6 +165,9 @@ export function Agenda({ visible }: { visible: boolean }) {
                   onChange={() => update(i, { done: !t.done })}
                 />
                 <span style={{ textDecoration: t.done ? "line-through" : "" }}>
+                  {classification?.list === tasks && (
+                    <b>{classification.labels[i]}</b>
+                  )}
                   {t.title}
                   {t.due && <p>{new Date(t.due).toLocaleString()}</p>}
                 </span>

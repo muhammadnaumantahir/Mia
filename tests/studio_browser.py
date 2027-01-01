@@ -54,6 +54,21 @@ if __name__=="__main__":
             click("Apply reviewed changes")
             page.get_by_text("File changed. Reopen and review.").wait_for()
             assert page.evaluate("window.fileText")=="changed"
+            from test_priority import SOURCE
+            from tempfile import TemporaryDirectory
+            from pathlib import Path
+            from unittest.mock import patch
+            with TemporaryDirectory() as tmp, patch.object(Path,"home",return_value=Path(tmp)), patch("mia.sps.runtime.priority.chat",return_value=SOURCE):
+                click("Evolution")
+                page.get_by_label("Ollama coding model").fill("fixture")
+                click("Generate candidate")
+                click("Activate reviewed code")
+                page.get_by_text("Disable priority").wait_for()
+                click("Tasks")
+                page.get_by_placeholder("Add a task").fill("Review")
+                click("Add")
+                click("Check priority")
+                page.get_by_text("undated",exact=True).wait_for()
             print("Studio browser checks passed")
             browser.close()
         server.should_exit=True

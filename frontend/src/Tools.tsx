@@ -1,3 +1,4 @@
+import { Priority } from "./Priority";
 import React, { useState, useEffect } from "react";
 import { useSaved } from "./Panels";
 import layers from "./layers";
@@ -219,6 +220,7 @@ export function Lab({ tab }: { tab: string }) {
   if (tab === "Evolution")
     return (
       <>
+        <Priority />
         <h2>Text skill history</h2>
         <p>Default operation · {active}</p>
         {!history.length && (
@@ -242,7 +244,6 @@ export function Lab({ tab }: { tab: string }) {
             )}
           </div>
         ))}
-        <p>Generated code revisions require the SPS runtime.</p>
       </>
     );
   if (tab === "Experiments")

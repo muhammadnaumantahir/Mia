@@ -120,3 +120,6 @@ def handoff(data:Handoff):
 
 from mia.application.studio import router as studio_router
 app.include_router(studio_router)
+
+from mia.sps.runtime.priority import router as priority_router
+app.include_router(priority_router)

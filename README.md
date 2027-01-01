@@ -63,3 +63,6 @@ Mia Core → Developer accepts single UTF-8 Python files up to 32 KB. Import ope
 Run unittest is off by default. For trusted, self-contained unittest files, install Docker, pull python:3.12-slim and enable MIA_DOCKER_TESTS=1 for the backend. The job runs without host mounts or network. A container is not a security guarantee for hostile code. No host execution fallback. The diff parser derives from OpenUltron 881ddba tools/apply_patch.py (see third_party/OpenUltron). Diagnostics, diff rendering and Docker command derive from Nina de5ee64.
 
 After building the frontend, run tests/studio_browser.py with PYTHONPATH=src and CHROME pointing to Chromium. This starts a temporary loopback backend and simulates file handle changes.
+
+## SPS Evolution
+Mia Core → Evolution generates a task priority classifier using an installed Ollama coding model. Review the candidate and its checks before activating it. Tasks → Check priority sends only deadlines and completion flags to Mia. Labels reflect the backend clock at check time. The classifier runs through Nina's restricted interpreter and is verified again on use. Disable it in Evolution before generating a replacement. Revision history and generated source persist in ~/.mia/priority.db after disabling. The browser test uses a fixture model response. This workflow covers task priority only.
