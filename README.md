@@ -35,3 +35,6 @@ Run with PYTHONPATH=src using python -m unittest discover -s tests -p test_chat.
 Install requirements-voice.txt with pip and set MIA_WHISPER_MODEL to a local multilingual Faster-Whisper model folder (or cache the base model separately). No automatic weight download. Start the backend again. Select a trusted local chat model. Open Voice → Hands-free conversation. Use headphones and a WebM-capable browser. All detected utterances, including before wake, are transcribed locally. Whisper temporarily writes the clip and attempts deletion after inference. No speaker authentication. Use “Hey Mia” with a question, or speak within eight seconds after the wake phrase. Follow-up window is six seconds. Escape or leaving Voice ends capture. Spoken answers require an installed local English or Urdu voice.
 
 Adapted OpenUltron 881ddba Faster-Whisper, speech contracts and audio context recovery. See third_party/OpenUltron for upstream terms.
+
+## Personal memory
+Settings → Personal memory saves explicitly entered facts to ~/.mia/memory_facts.jsonl in plaintext using the adapted OpenUltron 881ddba store. Opt-in local chat recall uses up to three lexical matches. Cloud requests do not retrieve facts directly, but prior replies may repeat them. Forget removes the saved fact only. There is no automatic extraction or semantic indexing yet.

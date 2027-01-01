@@ -1,3 +1,4 @@
+import { Memory } from "./Memory";
 import { HandsFree } from "./HandsFree";
 import { Speech } from "./Speech";
 import { Vault, readReply } from "./Gateway";
@@ -36,6 +37,7 @@ function Mia() {
     style: "Balanced",
   });
   const local = ["ollama", "colibri"].includes(provider);
+  const [recall, toggleRecall] = useSaved("recall", false);
   const [alternate, chooseAlt] = useState(""),
     [altModel, typeAlt] = useState(""),
     [partial, show] = useState("");
@@ -105,6 +107,7 @@ function Mia() {
           ...prefs,
           provider,
           stream: true,
+          recall: local && recall,
           alternate,
           alternate_model: altModel,
           approved: local
@@ -318,6 +321,7 @@ function Mia() {
                   onChange={(e) => rename(e.target.value)}
                 />
               </label>
+              <Memory enabled={recall} toggle={toggleRecall} />
               <h2>Models & API</h2>
               <label>
                 Provider

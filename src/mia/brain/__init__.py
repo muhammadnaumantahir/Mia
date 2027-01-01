@@ -17,6 +17,7 @@ class Turn(BaseModel):
     alternate: str = ""
     alternate_model: str = Field(default="",pattern="^$|"+TAG)
     stream: bool = False
+    recall: bool = False
     messages: list[Message] = Field(min_length=1, max_length=20)
     backup: str = Field(default="",pattern="^$|"+TAG)
     coding: str = Field(default="",pattern="^$|"+TAG)
