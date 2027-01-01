@@ -1,176 +1,351 @@
-# Mia — Self-Programming Personal AI
+<div align="center">
 
-**Mia** is a local-first, general-purpose intelligent personal AI companion built on the user's existing **10-layer Self-Programming Software (SPS) framework**.
+<img src="assets/ultron-banner.png" alt="Open Ultron: the glowing red neural orb next to the word ULTRON" width="820">
 
-**First goal:** the owner can talk naturally with Mia, discuss ideas and personal topics, ask Mia about itself, and continue conversations with reliable memory and context in text and voice. The longer-term destination is a Jarvis-style personal AI operating system that helps with daily life, research, projects and files, controls the computer safely, and improves its own capabilities under governance.
+# Open Ultron
 
-## Product principles
-- **Free API testing:** Mia supports an optional Google Gemini Free Tier test provider; see [Gemini setup](docs/GEMINI_SETUP.md). Gemini is a cloud service, not open source, and Ollama remains available for local/private use.
+### Your own voice AI assistant, running on your PC, for $0.
 
-- **Conversation first:** complete a genuinely useful, context-aware, voice-enabled companion before expanding computer control.
-- **Free/open-source first:** No paid API, voice service, hosted server, or subscription is required to start the core application.
-- **Local-first, cloud-capable:** Use local models where practical; connect user-authorized provider keys through Mia's replaceable, independently owned gateway.
-- **Reuse before rewrite:** Audit existing projects, licenses, dependencies, interfaces, tests, and security before implementing a feature.
-- **SPS remains the framework:** Preserve the ten canonical layers. Do not invent an eleventh SPS layer.
-- **Observable evolution:** Every proposed, tested, rejected, activated, or rolled-back change must leave an auditable trace.
-- **Safe autonomy:** Generated code is never executed inside the privileged assistant process. Use isolated workspaces, explicit capability contracts, validation, and rollback.
-- **Evidence over appearance:** Never report a capability, score, or improvement unless it is backed by a real test or recorded event.
+Say **"Ultron"**. Ask anything. Get a spoken answer in under a second.<br>
+Free cloud models when they're faster, a local model when you're offline, and your data stays on your machine.<br>
+**It knows your voice:** Ultron answers only you. Not the TV, not a video, not a guest, not its own voice.
 
-## The ten SPS layers
+[![Stars](https://img.shields.io/github/stars/codeWithNitish01/OpenUltron?style=social)](https://github.com/codeWithNitish01/OpenUltron/stargazers)
+[![License](https://img.shields.io/badge/license-Apache%202.0-green)](LICENSE)
+[![Python](https://img.shields.io/badge/python-3.11%E2%80%933.13-blue)](pyproject.toml)
+[![Local-first](https://img.shields.io/badge/local--first-127.0.0.1%20only-red)](#privacy-and-security)
+[![Built on OpenJarvis](https://img.shields.io/badge/built%20on-OpenJarvis%20(Stanford)-8c1515)](https://github.com/open-jarvis/OpenJarvis)
 
-1. Software DNA Core
-2. Governance Core
-3. Cognitive Core
-4. Knowledge Core
-5. Experience Core
-6. Meta-Learning Core
-7. Adaptation Core
-8. Evolution Core
-9. Verification & Validation Core
-10. Execution Core
+[Quick start](#1-install) · [Free API keys](#3-free-nvidia-nemotron-api-key) · [Local LLM](#2-local-llm-ollama) · [Privacy](#privacy-and-security) · [Credits](#credits-openjarvis) · [Support](#support-ultron)
 
-The coordinator/runtime connects these existing layers; it is not an additional layer. See [SPS Layer Contract](docs/architecture/SPS_LAYERS.md).
+<img src="assets/ultron-demo.gif" alt="The Ultron neural orb moving through its states: idle, wake word, listening, thinking (easy, normal, hard), using a tool, speaking, done and error" width="560">
 
-## Target capabilities
+</div>
 
-| Domain | Intended capability |
-|---|---|
-| Conversation and identity | Natural multi-turn text and voice conversation; truthful Mia self-description; continuity across sessions, projects and model/provider changes |
-| Voice | Streaming STT/TTS, English/Urdu/Roman Urdu, interruption/barge-in, hands-free operation and always-on wake word with visible listening and immediate stop controls |
-| AI Brain | Model-independent reasoning pipeline: intent, context, routing, planning, permission-gated tools, answer verification, self-correction and diagnostics (see [AI Brain](docs/architecture/AI_BRAIN.md)) |
-| AI gateway | Independent Mia-owned gateway: local and direct cloud providers, model discovery, intelligent routing, escalation, resilience, security, budgets, parallel evaluation and observability |
-| Memory and knowledge | Persistent, source-aware identity, conversations, decisions, goals, experiences and contextual/semantic retrieval across sessions and model/provider changes |
-| Immersive interaction | Full 3D holographic interface that visualizes real conversation/runtime state and retains accessible non-3D fallback |
-| Personal digital life | Daily Briefing, Task Manager, Project Workspace, File Intelligence, Browser Research, Workflow Automation, notifications, Knowledge Graph, backup/restore and resource dashboard |
-| Computer operations | Browser, applications, files, documents and authorized OS workflows with a central permission broker, sandbox, audit, cancellation and recovery |
-| Self-programming | Capability-gap discovery, code generation, validation, version lineage, permission-scoped activation, rollback and research into custom foundation models and automatic self-modification |
-| Mia Code Graph | Live source-evidence graph of packages, files, symbols, dependencies, calls, APIs, tests, permissions and SPS layers, incrementally updated as code changes |
-| Evolution observatory | Real Day 0 to Day N evidence, benchmark trends, capability attribution, before/after comparisons and experiment reports |
+> **Standing on the shoulders of giants.** Open Ultron is built on **[OpenJarvis](https://github.com/open-jarvis/OpenJarvis)**, the local-first personal AI framework by **Jon Saad-Falcon, Avanika Narayan and the team at Stanford's [Hazy Research](https://hazyresearch.stanford.edu/) and [Scaling Intelligence Lab](https://scalingintelligence.stanford.edu/)** ([paper](https://arxiv.org/abs/2605.17172) · [project site](https://openjarvis.stanford.edu/)). All of the agent, memory, skills and eval machinery is theirs. Ultron adds the voice assistant on top. Please go star **[their repo](https://github.com/open-jarvis/OpenJarvis)** too. Full credits [below](#credits-openjarvis).
 
-See [the implementation roadmap](docs/ROADMAP.md) for the mandatory conversation-first sequence and each milestone's acceptance criteria. See [Proactive Digital Companion Runtime](docs/architecture/DIGITAL_PERSON_RUNTIME.md) for bounded autonomy architecture; it is a design target and must not be mistaken for implemented functionality.
+---
 
-## Windows owner setup (Python 3.14.10)
+## Why Ultron?
 
-The initial Windows onboarding scripts are available for the owner workflow:
+Most "personal" assistants send every word you say to someone else's server and charge you monthly for it. Ultron flips that:
 
-1. Install **Python 3.14.10** with the Python Launcher enabled.
-2. Double-click `Install Mia.bat` in the Mia project folder.
-3. Double-click `Start Mia.bat` to launch Mia and open the local assistant.
-4. Double-click `Stop Mia.bat` to stop the Mia instance started by that launcher.
-
-The installer creates a project-local `.venv`, installs the core app, Mia gateway, credentials and monitoring dependencies, and creates default local configuration files and attempts to create a Mia desktop shortcut. It does not require editing `.env` for a basic local start. Optional offline voice, wake-word and computer-automation dependencies remain separate until their Python 3.14.10 compatibility and first-run setup are verified. The first-run Ollama model picker is available on the assistant screen; browser and live-provider verification are still pending. The polished installer experience remains roadmap work; these scripts are the first onboarding slice, not a release-ready installer.
-
-## Developer quick start — foundation preview
-
-Requirements: Python 3.11 or newer. Python 3.13 is supported by this starter foundation.
-
-~~~powershell
-py -3.13 -m venv .venv
-.venv\Scripts\activate
-python -m pip install --upgrade pip
-python -m pip install -e ".[dev,gateway,credentials,monitoring]"
-copy .env.example .env
-copy config/applications.example.json config/applications.json
-python -m mia
-~~~
-
-To enable local voice recognition, install the optional model runtime separately:
-
-~~~powershell
-python -m pip install -e ".[voice]"
-~~~
-
-To enable optional offline text-to-speech with installed Windows system voices:
-
-~~~powershell
-python -m pip install -e ".[tts]"
-~~~
-
-The assistant prefers an installed voice explicitly marked female by system metadata when one is available. Otherwise, choose an installed local or browser voice from the selector. This does not install voice packs or guarantee that a feminine voice is present.
-
-For PDF, DOCX, XLSX and PPTX extraction, install the optional document parsers:
-
-~~~powershell
-python -m pip install -e ".[documents]"
-~~~
-
-For isolated browser automation, install Playwright and its Chromium runtime:
-
-~~~powershell
-python -m pip install -e ".[computer]"
-playwright install chromium
-~~~
-
-The first transcription downloads the selected Faster-Whisper model into the local Mia data directory. The default is the multilingual base model, CPU int8, and two worker threads. The local engine can be used hands-free or push-to-talk from the Assistant page; no background microphone listener is started and the microphone is released when a session ends.
-
-Computer file access defaults to Mia's own workspace folder. The optional computer extra includes Playwright and psutil for browser automation and CPU/RAM inspection. To grant additional roots, add a semicolon-separated list to .env, for example MIA_COMPUTER_ROOTS=D:/Projects;D:/Documents. File writes require a preview, explicit approval and an exact payload match. Copy config/applications.example.json to config/applications.json to enable the Notepad/Calculator/File Explorer allowlist. Browser navigation uses an isolated profile; clicks need approval. See [Computer Access](docs/architecture/COMPUTER_ACCESS.md).
-
-Open Mia at http://127.0.0.1:8765/assistant and the Evolution Observatory at http://127.0.0.1:8765/. The Assistant page includes a hands-free browser voice conversation mode; press Start, speak, pause for Mia to reply aloud, and press End or say “stop listening”. Browser recognition may use an external service and is not offline; choose the Local Faster-Whisper engine (optional voice extra) for offline recognition. Esc or Interrupt stops Mia mid-answer; see docs/architecture/VOICE.md and docs/voice/OWNER_VERIFICATION.md.
-
-For the supervisor walkthrough, see the [Supervisor Demo Runbook](docs/SUPERVISOR_DEMO.md). On Windows, run_demo.cmd starts the local app after setup; then run python -m mia.supervisor_demo seed and python -m mia.supervisor_demo check in a second terminal to add clearly labelled fictional demo memories and verify the local demo prerequisites.
-
-For local AI, start Ollama and make sure a model is installed. Mia discovers local models through Ollama's native API. The optional gateway extra enables HTTP adapters; no cloud key is needed for the local path.
-
-Mia's gateway is an independent, Mia-owned service. It does not require FreeLLMAPI, OmniRoute, or another external gateway. See [Independent AI Gateway direction](docs/architecture/AI_GATEWAY_DIRECTION.md) for the owner-approved architecture and implementation requirements.
-
-For local CPU/RAM telemetry and automatic daily experiment capture, install the optional monitoring extra. The default scheduler is off unless MIA_EXPERIMENT_AUTO_CAPTURE=true is present in .env.
-
-The Evolution Observatory includes a **Capability Lab** where Mia can draft pure-Python source and tests through a free-only model route. Review the draft, save an immutable candidate, run the local Docker validation pipeline, and register only passing versions. Owner-approved promotion and rollback records are supported for registered permission-free versions when MIA_CAPABILITY_ACTIVATION_ENABLED is enabled; the lifecycle enforces one active version per capability and records the decision. This does not hot-load code into the privileged Mia process. A complete permission broker and target-Windows verification remain open.
-
-The Evolution Observatory can capture an immutable Day 0 baseline on the local Mia host after verifying a clean Git checkout, Ruff, and the full pytest suite. Starting the 30-day experiment is a separate manual action. With MIA_EXPERIMENT_AUTO_CAPTURE=true, Mia then checks for due daily snapshots while the local server is running, subject to CPU/RAM limits. The observatory displays actual SQLite events and metric samples; it does not generate sample growth data. The server binds to localhost by default.
-
-## Development roadmap
-
-| Priority | Outcome | Execution rule |
+| | Typical cloud assistant | **Open Ultron** |
 |---|---|---|
-| 0. Integration baseline | Inspect PR/source state, resolve application integration defects, retain Mia-owned gateway, initialize/update Code Graph | Do this first; CI infrastructure must not block |
-| 1. Conversation-first Mia | Self-identity, Brain/reasoning, context and persistent memory, independent gateway, natural multilingual voice, wake word and bounded parallel judges | **First product milestone; complete before computer-control expansion** |
-| 2. Immersive interaction | Full 3D holographic UI and multimodal experience | Start after Priority 1 development criteria |
-| 3. Personal digital life | Daily briefing, tasks, projects, files, research, workflows, notifications, knowledge graph, backup, dashboard, remote/multi-device access | Start after Priority 2 |
-| 4. Computer intelligence | Permission broker, sandboxed browser/desktop/filesystem control, approvals, audit, cancellation and recovery | Start after Priority 3 |
-| 5. Self-programming and model evolution | Governed capability evolution, custom foundation model research, automatic self-modification research objective | Start after Priority 4 |
-| 6. Evolution Observatory | Real growth metrics, benchmark attribution, before/after reports and 30-day experiment infrastructure | Start after Priority 5 |
+| Cost | Subscription | **Free** (NVIDIA + OpenRouter free tiers, or 100% local) |
+| Wake word + speech-to-text | In the cloud | **On your CPU, offline** |
+| Works offline | No | **Yes**, falls back to Ollama automatically |
+| Screen reading | Uploads screenshots | **Local vision model**, screenshots never leave |
+| Your name / identity | Sent to the model | **Kept on your PC**, swapped in after the reply |
+| Who it obeys | Anyone in the room, even a YouTube video saying the wake word | **Only your voice** (voiceprint learned on your PC, never uploaded) |
+| Risky actions (send email, shutdown) | Often just happen | **Held until you say "yes"** |
+| Open source | No | **Apache 2.0** |
 
-Phases are quality gates, not calendar promises. AI coding agents must always select the highest-priority unfinished development item from [the full roadmap](docs/ROADMAP.md), continue without waiting for "continue", and update [project status](docs/STATUS.md). CI is optional and does not gate development. Owner-only device/manual checks are tracked separately as OWNER_VERIFICATION_REQUIRED.
+## Features
 
-## Open-source reuse strategy
+- 🔐 **Voice ID: it only listens to you.** On first start Ultron asks you to read three short sentences and learns your voice. After that it ignores every other voice: the TV, a video, a guest, a voice note someone plays, and its own speakers. Nobody can take over your assistant by talking to it. The voiceprint is a small file in `~/.openjarvis`, made by a local model, and never leaves your PC. Say "learn my voice" to redo it, or "forget my voice" to turn it off (both are also in Settings → Your voice).
+- 🎙️ **Hands-free voice.** Offline "Ultron" wake word + faster-whisper speech-to-text, a deep metallic voice (Edge neural TTS, or fully offline SAPI).
+- 🔴 **Floating orb + holographic HUD.** An always-on-top neural orb on your desktop, and a full-screen sci-fi HUD with live transcript at `/ultron`.
+- 🧠 **A neural orb that shows its work.** The HUD's core is a live WebGL2 dust cloud: it ripples as you talk, folds tighter the harder Ultron thinks, spins two rings while a tool runs and pulses as it speaks. Open `/ultron?orbdemo` to tour every state; Settings → Core switches back to the classic sphere.
+- ⚡ **Sub-second replies.** Instant local path for time, volume, media, brightness, lock and app launching (~0.1 s, no model call). Cloud replies stream sentence by sentence.
+- 🆓 **Free cloud brain.** NVIDIA Nemotron + OpenRouter `:free` models through [OmniRoute](https://github.com/cheaper-inference/OmniRoute), with automatic fallback between them.
+- 🏠 **Local fallback.** Any [Ollama](https://ollama.com) model (default `qwen3.5:2b`, runs on a 4 GB GPU).
+- 🧰 **Real tools.** Weather, web search, reminders + morning brief, Google Calendar, Gmail (read + draft), memory, files, clipboard, media keys, open/close apps, browser automation, "what's on my screen".
+- 📱 **Telegram bot.** Text or voice notes in, voice replies out, locked to your own chat.
+- 🛡️ **Safety built in.** Secret/OTP/card redaction before anything reaches a model, approval gates on side effects, an action log, CSRF + DNS-rebinding protection.
+- 🧪 **The whole OpenJarvis framework.** Agents, skills, presets, memory backends, evals and the learning loop are all still here via the `ultron` CLI.
 
-Mia will not blindly copy whole repositories. Each candidate is assessed as one of:
+---
 
-- **Adopt:** use a maintained package or service as-is.
-- **Integrate:** connect through a stable API or subprocess boundary.
-- **Adapt:** reuse a specific component with an explicit upstream and license record.
-- **Study:** use architecture and interaction ideas without copying code.
-- **Reject/defer:** security, maintenance, licensing, hardware, or compatibility makes it unsuitable.
+## How it fits together
 
-The first audit covers OpenJarvis, LiteLLM, OpenHands Software Agent SDK, Open Interpreter, 01, Faster-Whisper, openWakeWord, Piper and Playwright. See [Open-source audit](docs/research/OPEN_SOURCE_AUDIT.md), [integration matrix](docs/research/INTEGRATION_MATRIX.md), and the [Independent AI Gateway direction](docs/architecture/AI_GATEWAY_DIRECTION.md).
+```
+ you ──voice──▶ orb / HUD ──▶ Ultron server (127.0.0.1:8000)
+                                   │
+                                   ├──▶ OmniRoute (127.0.0.1:20128) ──▶ NVIDIA Nemotron (free)
+                                   │                                 └─▶ OpenRouter :free models
+                                   └──▶ Ollama (127.0.0.1:11434) ── local fallback + vision
+```
 
-## Security and privacy baseline
+Everything listens on `127.0.0.1` only. Nothing is reachable from your network.
 
-Mia can be designed for broad computer assistance, but broad capability is not blanket permission to perform every action autonomously. Destructive operations, credential access, external communication, purchases, financial actions, security changes, and deployment require policy checks and, where configured, user approval. Secrets are never committed, logged, or passed to generated code. Always-on microphone mode must be clearly indicated and immediately stoppable.
+---
 
-See [Safety and Governance](docs/SAFETY_AND_GOVERNANCE.md).
+## Requirements
 
-## Repository map
+| | |
+|---|---|
+| OS | Windows 10/11 for the desktop orb and PC control. The server, CLI and HUD also run on macOS/Linux. |
+| Python | 3.11 – 3.13 |
+| [uv](https://docs.astral.sh/uv/getting-started/installation/) | Python package manager |
+| [Node.js](https://nodejs.org) 22+ | HUD frontend + OmniRoute |
+| [Ollama](https://ollama.com/download) | Local models (optional but recommended) |
+| [Rust](https://rustup.rs) | Only for the native extension (`--group desktop-native`) |
+| A microphone | For voice |
 
-~~~text
-docs/                  Research, architecture, phases, experiment protocol and supervisor demo runbook
-src/mia/               Python application, SPS foundations and demo preflight utility
-src/mia/agent/         Task lifecycle, workload discovery and autonomy gates
-src/mia/evolution/     Versioned capability persistence and validation lifecycle
-src/mia/gateway/       Provider contracts and routing policy
-src/mia/observatory/   SQLite event/metric store and dashboard
-tests/                 Automated tests
-run_demo.cmd           Windows local demo launcher
-config/                Safe non-secret defaults
-workspace/             Runtime-created generated workspaces (gitignored)
-experiment/            Runtime-created experiment data (gitignored)
-~~~
+---
 
-## Contributing / AI coding agents
+## 1. Install
 
-Read AGENTS.md and always follow the conversation-first order in docs/ROADMAP.md. Mia supports a six-specialist-agent workflow coordinated through [the shared task board](docs/AI_TASK_BOARD.md), [agent registry](docs/AI_AGENT_REGISTRY.md), [development rules](docs/AI_DEVELOPMENT_SYSTEM.md), and [master/specialist prompts](prompts/AI_MASTER_AGENT.md). All agents commit directly to main; parallelize disjoint work and serialize shared-file writes/pushes. Keep implementation modular, add tests, update the source/license register when dependencies or upstream code change, and never mark a capability complete based on documentation alone.
+> For a non-interactive / agent-driven PC voice-assistant setup checklist, see [`docs/getting-started/voice-assistant.md`](docs/getting-started/voice-assistant.md).
+
+```bash
+git clone https://github.com/codeWithNitish01/OpenUltron.git
+cd OpenUltron
+uv sync --extra desktop --extra voice --extra ultron-desktop --extra browser --group desktop-native
+cd frontend && npm install && cd ..
+```
+
+Drop `--group desktop-native` if you do not have Rust installed; everything still works, a little slower.
+
+---
+
+## 2. Local LLM (Ollama)
+
+1. Install Ollama from [ollama.com/download](https://ollama.com/download) and start it.
+2. Pull the default fallback model (≈2 GB, runs on 4 GB VRAM or CPU):
+
+   ```bash
+   ollama pull qwen3.5:2b
+   ```
+
+3. Check it answers:
+
+   ```bash
+   ollama run qwen3.5:2b "Say hi in five words"
+   ```
+
+Want a different local model? Pull it and set `OMNIROUTE_LOCAL_FALLBACK=<model>` (step 5). The same model is used for "what's on my screen" unless you set `ULTRON_VISION_MODEL`.
+
+**Fully offline?** Skip steps 3–4. Ultron answers from Ollama whenever OmniRoute is unreachable. Expect slower replies (≈2–3 s to first word on a mid-range GPU vs. under 1 s on the cloud).
+
+---
+
+## 3. Free NVIDIA Nemotron API key
+
+NVIDIA hosts Nemotron models for free (rate-limited) on its developer API.
+
+1. Go to **[build.nvidia.com](https://build.nvidia.com)** and sign in or create a free NVIDIA Developer account.
+2. Search for **Nemotron** and open a model page.
+3. Click **Get API Key** (sometimes shown as *Generate API Key*) and copy the key. It starts with `nvapi-`.
+4. Keep it somewhere safe. You will paste it into OmniRoute in the next step, and optionally into `cloud-keys.env`.
+
+**Optional second provider: OpenRouter.** Sign in at [openrouter.ai](https://openrouter.ai), open **Keys** → **Create Key** (starts with `sk-or-`). Models whose name ends in `:free` cost nothing. Having two providers means one being rate-limited does not stop Ultron.
+
+> Free tiers change. If a model disappears, pick another free one in OmniRoute; no code changes needed.
+
+---
+
+## 4. OmniRoute (free model router)
+
+OmniRoute is a local OpenAI-compatible gateway. Ultron sends every chat to it, and it tries your free models in order, falling back automatically.
+
+1. Install and start it:
+
+   ```bash
+   npm install -g omniroute
+   omniroute --no-open
+   ```
+
+   On Windows, set `OMNIROUTE_SERVER_HOST=127.0.0.1` first so it only listens locally (the desktop app does this for you).
+
+2. Open the dashboard at **http://127.0.0.1:20128**.
+3. Under providers, add **NVIDIA** with your `nvapi-…` key, and **OpenRouter** with your `sk-or-…` key if you have one.
+4. Create a **combo** named exactly **`ultron-free`** and add models in this order:
+   1. an NVIDIA Nemotron model (fast "lightning"/"nano" variants first, bigger ones second)
+   2. one or two OpenRouter `:free` models
+5. Keep client API-key auth **off** for local use. Ultron calls OmniRoute from the same machine without a key.
+
+> **Keep OmniRoute's storage key stable.** OmniRoute encrypts saved provider keys. Put a fixed `STORAGE_ENCRYPTION_KEY` in `~/.omniroute/.env` (any long random string, e.g. `openssl rand -hex 32`). Without it, your saved keys become unreadable after a restart.
+
+Using a different combo name? Set `OMNIROUTE_MODELS=<name>`.
+
+---
+
+## 5. Your keys file
+
+Create `~/.openjarvis/cloud-keys.env` (on Windows: `C:\Users\<you>\.openjarvis\cloud-keys.env`). The desktop app loads it at start and never logs the values. It lives outside the repo, so it can never be committed.
+
+```ini
+# Required for the cloud brain (also stored in OmniRoute)
+NVIDIA_API_KEY=nvapi-xxxxxxxx
+OPENROUTER_API_KEY=sk-or-xxxxxxxx
+
+# Optional: your name. Swapped in on THIS PC only, never sent to a cloud model.
+ULTRON_CREATOR=YourName
+
+# Optional: Telegram bot (get a token from @BotFather)
+TELEGRAM_BOT_TOKEN=
+
+# Optional: Gmail read + draft (use a Google "App password", not your real password)
+GMAIL_ADDRESS=
+GMAIL_APP_PASSWORD=
+
+# Optional: Google Calendar secret iCal URL (Calendar settings → "Secret address in iCal format")
+GOOGLE_CALENDAR_ICS=
+
+# Optional tuning
+ULTRON_HOME_CITY=
+OMNIROUTE_LOCAL_FALLBACK=qwen3.5:2b
+```
+
+Then set the model in `~/.openjarvis/config.toml`:
+
+```toml
+[intelligence]
+default_model = "ultron-free"
+```
+
+---
+
+## 6. Run it
+
+**Windows (desktop app with the orb):**
+
+```powershell
+.venv\Scripts\pythonw.exe -m ultron.ultron_desktop --open
+```
+
+or double-click **`Start Ultron.cmd`**. This starts OmniRoute and the Ultron server hidden, shows the tray icon and floating orb, and opens the HUD. Right-click the orb or tray icon for options (mute mic, private offline voice, quit).
+
+**Any OS (server + HUD in the browser):**
+
+```bash
+uv run ultron gui
+```
+
+Then open **http://localhost:5173/ultron**.
+
+**Talk to it:** say **"Ultron"**, then your question. Or click the core in the HUD.
+
+> Only one listener runs at a time. While the HUD's mic is on, the floating orb pauses itself so you are not answered twice. Turn the HUD mic off (or close it) and the orb resumes within ~8 seconds.
+
+---
+
+## Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| Orb doesn't react to "Ultron" | A HUD tab is listening (see the note above), or the wrong mic is picked. Check `~/.openjarvis/desktop.log` for `Listening on …` and `Wake check:` lines. |
+| "Network error" opening the HUD | Vite listens on `localhost` (IPv6 on some PCs). Use `http://localhost:5173`, not `127.0.0.1`. |
+| Empty replies from Nemotron | Leave `OMNIROUTE_REASONING` unset (default `none`). Reasoning mode spends the whole reply on hidden thinking. |
+| Provider keys "expired" after restart | Set a fixed `STORAGE_ENCRYPTION_KEY` in `~/.omniroute/.env` and re-enter the keys once. |
+| Slow first local reply | Normal: the model loads into memory once (10–20 s), then stays warm. |
+| `ultron gui` won't start after an update | Close any open `ultron chat` window (it locks `ultron.exe`) and run `uv sync` again. |
+
+Logs: `~/.openjarvis/desktop.log` (orb) and `~/.openjarvis/server.log` (server).
+
+---
+
+## Privacy and security
+
+- **Local by default.** Telemetry, leaderboard uploads and update pings from upstream are disabled. The only data that leaves your PC is the chat you send to the cloud model, and you can go fully local.
+- **Secrets are redacted** (API keys, OTPs, card numbers) from tool results before anything reaches a cloud model.
+- **Your name stays local.** The creator name is inserted on your PC after the reply comes back.
+- **Side effects need your "yes".** Sending email, power actions, moving files and similar are held until you confirm.
+- **Localhost only,** with Origin + Host checks on every Ultron route (CSRF and DNS-rebinding protection).
+- Screen reading uses a **local** vision model; screenshots never leave the machine.
+
+Full write-up: [SECURITY-ASSESSMENT.md](SECURITY-ASSESSMENT.md). Found a vulnerability? Please open a private security advisory on GitHub instead of a public issue.
+
+---
+
+## The framework underneath
+
+Everything from OpenJarvis is still available through the `ultron` CLI:
+
+```bash
+uv run ultron                     # chat in the terminal
+uv run ultron init --preset deep-research --force
+uv run ultron ask "Summarize this repo"
+uv run ultron doctor              # check your setup
+```
+
+Presets (`morning-digest-*`, `deep-research`, `code-assistant`, `scheduled-monitor`, `chat-simple`), skills, memory, agents and evals are documented in [`docs/`](docs/).
+
+## Contributing
+
+```bash
+uv sync --extra dev
+uv run pytest tests/ -q
+```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Good first contributions: new wake-word variants, more instant commands, macOS/Linux support for the desktop orb, translations, new voices.
+
+## Roadmap
+
+- [ ] One-click Windows installer
+- [ ] macOS + Linux desktop orb
+- [ ] Custom wake words from the settings drawer
+- [ ] Ultron logo and artwork (the image assets still carry upstream branding)
+- [ ] More free providers in the default OmniRoute combo
+
+## FAQ
+
+**Is it really free?** Yes. NVIDIA and OpenRouter both offer free, rate-limited tiers, and Ollama is free and fully local. You never need a credit card to run Ultron.
+
+**Does it need a GPU?** No. Speech-to-text runs on the CPU. A 4 GB GPU makes the local fallback model faster; without one, Ollama runs on the CPU.
+
+**Is my voice sent to the cloud?** No. The wake word and speech-to-text run locally. Only the text of your question goes to the cloud model, and only if you configured one.
+
+**Why "Ultron"?** A villain-red take on the personal assistant. The `openjarvis` import name is kept so upstream updates still merge cleanly.
+
+---
+
+<div align="center">
+
+**If Ultron is useful to you, a ⭐ helps other people find it.**
+
+[![Star History](https://api.star-history.com/svg?repos=codeWithNitish01/OpenUltron&type=Date)](https://star-history.com/#codeWithNitish01/OpenUltron&Date)
+
+</div>
+
+---
+
+## Support Ultron
+
+Ultron is free and always will be. If it saves you time and you'd like to say thanks, you can send a tip in **USDT on the Ethereum network (ERC-20)**:
+
+<div align="center">
+
+<img src="assets/donate-usdt-erc20.png" alt="QR code for the USDT (ERC-20) donation address" width="200">
+
+`0x0FCC9898c5b9a3AC2961a05bAcd983405F3Bc584`
+
+</div>
+
+> **Send only USDT or ETH on the Ethereum network (ERC-20) to this address.** Tokens sent on another network (Tron/TRC-20, BNB Chain/BEP-20, and so on) can't be recovered. A ⭐ is just as welcome.
+
+---
+
+## Credits: OpenJarvis
+
+Open Ultron would not exist without **[OpenJarvis](https://github.com/open-jarvis/OpenJarvis)**, created and owned by the **[open-jarvis](https://github.com/open-jarvis)** organization and developed at Stanford's **[Hazy Research](https://hazyresearch.stanford.edu/)** and **[Scaling Intelligence Lab](https://scalingintelligence.stanford.edu/)** ([Stanford SAIL](https://ai.stanford.edu/)), as part of the [Intelligence Per Watt](https://www.intelligence-per-watt.ai/) research initiative.
+
+**OpenJarvis authors:** Jon Saad-Falcon, Avanika Narayan, Robby Manihani, Tanvir Bhathal, Herumb Shandilya, Hakki Orhun Akengin, Gabriel Bo, Andrew Park, Matthew Hart, Caia Costello, Chuan Li, Christopher Ré and Azalia Mirhoseini.
+
+**What comes from OpenJarvis:** the framework itself: the engine layer (Ollama, vLLM, cloud engines), agents, tools and registries, memory and storage backends, skills, connectors, channels, presets, the eval suite, the learning loop, the Rust security crates, the CLI and the base web/desktop UI.
+
+**What Open Ultron adds:** the voice assistant layer: desktop orb and tray app, offline "Ultron" wake word, the holographic HUD, the OmniRoute free-model engine with local fallback, the assistant brain and its tools (PC, browser, desktop control, reminders, calendar, Gmail, screen reading), the Ultron voice, Telegram voice notes, secret redaction for assistant tool output, and telemetry removal.
+
+Open Ultron is a derivative work used under the [Apache License 2.0](LICENSE); the original copyright notice is kept and attribution is in [NOTICE](NOTICE). Project site: [openjarvis.stanford.edu](https://openjarvis.stanford.edu/). If you use the framework in research, please cite the original paper:
+
+```bibtex
+@misc{saadfalcon2026openjarvispersonalaipersonal,
+      title={OpenJarvis: Personal AI, On Personal Devices},
+      author={Jon Saad-Falcon and Avanika Narayan and Robby Manihani and Tanvir Bhathal and Herumb Shandilya and Hakki Orhun Akengin and Gabriel Bo and Andrew Park and Matthew Hart and Caia Costello and Chuan Li and Christopher Ré and Azalia Mirhoseini},
+      year={2026},
+      eprint={2605.17172},
+      archivePrefix={arXiv},
+      primaryClass={cs.LG},
+      url={https://arxiv.org/abs/2605.17172},
+}
+```
+
+Voice ID uses the [WeSpeaker](https://github.com/wenet-e2e/wespeaker) ResNet34 speaker model trained on VoxCeleb ([model](https://huggingface.co/Wespeaker/wespeaker-voxceleb-resnet34-LM), CC BY 4.0), run locally with onnxruntime.
+
+Ultron is an independent project and is not affiliated with or endorsed by the OpenJarvis authors, NVIDIA, OpenRouter or OmniRoute.
 
 ## License
 
-No project-wide license is declared yet. The project is completing an upstream dependency and code-reuse audit first. Do not assume that every component or model used by Mia has the same license.
+[Apache 2.0](LICENSE)
