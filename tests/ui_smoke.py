@@ -52,6 +52,35 @@ with sync_playwright() as pw:
     assert p.get_by_label("Local Ollama model").input_value()=="local-test"
     click("Voice & audio");click("Test microphone")
     p.get_by_text("Microphone unavailable",exact=False).wait_for()
+    p.evaluate("""()=>{
+      window.AudioContext=class {
+        state='running';resume(){return Promise.resolve()} close(){return Promise.resolve()}
+        createMediaStreamSource(){return {connect(){}}}
+        createAnalyser(){return {fftSize:32,getFloatTimeDomainData(a){a.fill(window.loud?1:0);window.loud=false}}}
+      }
+      window.MediaRecorder=class {
+        static isTypeSupported(){return true}
+        start(){this.state='recording'}
+        stop(){this.state='inactive';this.ondataavailable({data:new Blob(['clip'])})}
+      }
+      window.loud=true
+      navigator.mediaDevices.getUserMedia=async()=>({getTracks:()=>[{stop(){window.released=true}}],getAudioTracks:()=>[{}]})
+      speechSynthesis.speak=s=>s.onend()
+    }""")
+    calls=[]
+    def clip(route):
+        calls.append(route.request.url)
+        route.fulfill(json=dict(action='ask',text='Voice request'))
+    p.route('**/api/voice?*',clip)
+    p.get_by_text('Hands-free conversation').click()
+    click('Enable hands-free')
+    p.get_by_text('Listening for a follow-up…').wait_for()
+    p.evaluate('window.loud=true')
+    p.get_by_text('Listening…',exact=True).wait_for()
+    p.get_by_text('Listening for a follow-up…').wait_for()
+    assert len(calls)==2 and 'follow=true' in calls[1]
+    p.keyboard.press("Escape")
+    assert p.evaluate("window.released")
     click('Settings')
     p.get_by_text('Brain & routing').click()
     p.get_by_label('Low memory').check()

@@ -1,3 +1,4 @@
+import { HandsFree } from "./HandsFree";
 import { Speech } from "./Speech";
 import { Vault, readReply } from "./Gateway";
 import { Models, Routing } from "./Tools";
@@ -300,7 +301,10 @@ function Mia() {
               />
             </>
           ) : page === "Voice" ? (
-            <Voice review={review} />
+            <>
+              <Voice review={review} />
+              <HandsFree provider={provider} model={model} />
+            </>
           ) : page === "Mia Core" ? (
             <Core review={review} />
           ) : page === "Settings" ? (

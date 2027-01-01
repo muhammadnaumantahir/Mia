@@ -50,3 +50,21 @@ async def credentials(provider:str,request:Request):
     elif request.method=="DELETE":
         vault(provider,"delete")
     return {"saved":bool(vault(provider)), "environment":bool(os.getenv(f"MIA_{provider.upper()}_KEY"))}
+
+from typing import Literal
+from fastapi.concurrency import run_in_threadpool
+from mia.sps.layers.execution.modules.execution_adapters.voice.wake_session import recognize
+
+@app.post("/api/voice")
+async def voice(request: Request, language: Literal["en","ur","auto"]="auto", follow: bool=False):
+    audio=bytearray()
+    async for chunk in request.stream():
+        audio.extend(chunk)
+        if len(audio)>2_000_000:
+            raise HTTPException(413,"Recording too long")
+    if not audio.startswith(b"\x1aE\xdf\xa3"):
+        raise HTTPException(400,"Expected WebM audio")
+    try:
+        return await run_in_threadpool(recognize,bytes(audio),language,follow)
+    except Exception:
+        raise HTTPException(503,"Check the local Whisper model and voice dependencies.") from None
