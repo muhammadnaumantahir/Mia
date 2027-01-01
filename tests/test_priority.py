@@ -36,9 +36,39 @@ class PriorityTests(TestCase):
 
     def test_denied(self):
         self.model.return_value="def priority(due, done, now): return print(due)"
-        self.assertEqual(self.call("generate").json()["kind"],"failed")
+        failed=self.call("generate").json()
+        self.assertEqual(failed["kind"],"failed")
         self.assertFalse(self.call("status").json()["enabled"])
         self.model.return_value=SOURCE
-        data=self.call("generate",head=1).json()
-        self.assertEqual(self.call("reject",head=2,digest=data["digest"]).json()["kind"],"rejected")
+        data=self.call("generate",head=failed["head"]).json()
+        self.assertEqual(self.call("reject",head=data["head"],digest=data["digest"]).json()["kind"],"rejected")
+        self.assertFalse(self.call("status").json()["enabled"])
+
+    def test_repair_improve_and_restore(self):
+        original=SOURCE.replace("if done","if done == True")
+        self.model.side_effect=["def priority(due, done, now): return 'due'",original,SOURCE]
+        proposal=self.call("generate").json()
+        self.assertEqual(proposal["kind"],"proposed")
+        self.assertIn("future",self.model.call_args_list[1].args[1][0]["content"])
+        active=self.call("approve",head=proposal["head"],digest=proposal["digest"]).json()
+        change=self.call("improve",head=active["head"]).json()
+        self.assertTrue(change["checks"]["smaller expression"])
+        self.assertEqual(self.call("status").json()["current"],original.strip())
+        self.assertEqual(self.call("classify",rows=[dict(done=True)]).json()["labels"],["completed"])
+        newer=self.call("approve",head=change["head"],digest=change["digest"]).json()
+        self.assertEqual(self.call("status").json()["current"],SOURCE.strip())
+        self.assertEqual(self.call("rollback",head=active["head"]).status_code,409)
+        self.assertEqual(self.call("rollback",head=newer["head"]).json()["source"],original.strip())
+
+    def test_no_gain_and_concurrent_disable(self):
+        proposal=self.call("generate").json()
+        self.call("approve",head=1,digest=proposal["digest"])
+        failure=self.call("improve",head=2).json()
+        self.assertEqual(failure["kind"],"failed")
+        self.assertTrue(self.call("status").json()["enabled"])
+        def disable(*args):
+            self.assertEqual(self.call("disable",head=failure["head"]).status_code,200)
+            return SOURCE
+        self.model.side_effect=disable
+        self.assertEqual(self.call("improve",head=failure["head"]).status_code,409)
         self.assertFalse(self.call("status").json()["enabled"])

@@ -58,12 +58,16 @@ if __name__=="__main__":
             from tempfile import TemporaryDirectory
             from pathlib import Path
             from unittest.mock import patch
-            with TemporaryDirectory() as tmp, patch.object(Path,"home",return_value=Path(tmp)), patch("mia.sps.runtime.priority.chat",return_value=SOURCE):
+            with TemporaryDirectory() as tmp, patch.object(Path,"home",return_value=Path(tmp)), patch("mia.sps.runtime.priority.chat",side_effect=["bad",SOURCE.replace("if done","if done == True"),SOURCE]):
                 click("Evolution")
                 page.get_by_label("Ollama coding model").fill("fixture")
                 click("Generate candidate")
                 click("Activate reviewed code")
                 page.get_by_text("Disable priority").wait_for()
+                click("Try simpler code")
+                click("Activate reviewed code")
+                click("Restore revision 3")
+                page.get_by_text("Restore revision 5").wait_for()
                 click("Tasks")
                 page.get_by_placeholder("Add a task").fill("Review")
                 click("Add")

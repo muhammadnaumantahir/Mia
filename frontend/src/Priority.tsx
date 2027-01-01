@@ -21,6 +21,8 @@ type Review = {
   kind: string;
 };
 type State = {
+  current?: string;
+  rollback?: number;
   enabled: boolean;
   head: number;
   history: { id: number; kind: string; model: string; created: string }[];
@@ -59,10 +61,33 @@ export function Priority() {
     <>
       <h2>Task priority</h2>
       <p>
-        Classify tasks by deadline and completion. Only the fixed rules go to
-        local Ollama.
+        Classify tasks by deadline and completion. Local Ollama gets rules and
+        classifier code only. Failed checks trigger one repair attempt.
       </p>
       <fieldset disabled={busy}>
+        {state?.current && (
+          <details>
+            <summary>Active classifier</summary>
+            <pre>{state.current}</pre>
+          </details>
+        )}
+        {state?.enabled && pending?.kind !== "proposed" && (
+          <>
+            <button onClick={() => run("improve")}>Try simpler code</button>
+            {state.rollback && (
+              <button
+                onClick={() => {
+                  if (
+                    confirm("Restore approved revision " + state.rollback + "?")
+                  )
+                    run("rollback");
+                }}
+              >
+                Restore revision {state.rollback}
+              </button>
+            )}
+          </>
+        )}
         {state?.enabled ? (
           <button
             onClick={() => {
