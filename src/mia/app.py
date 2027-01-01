@@ -96,3 +96,6 @@ app.include_router(knowledge_router)
 
 from mia.application.vision import router as vision_router
 app.include_router(vision_router)
+
+from mia.application.desktop import router as desktop_router
+app.include_router(desktop_router)

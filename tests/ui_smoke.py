@@ -31,6 +31,19 @@ with sync_playwright() as pw:
         click('Add')
         click('Remove')
     click('Mia Core')
+    def desktop(route):
+        endpoint=route.request.url.split("/")[-1]
+        route.fulfill(json={"desktop":dict(enabled=True,apps=["Notepad"],keys=["Tab"],windows=[[1,2,"Demo"]]),"review":dict(review="one",summary="Open Notepad"),"cancel":dict(status="Cancelled"),"approve":dict(status="Action dispatched")}[endpoint])
+    p.route("**/api/desktop*",desktop)
+    p.route("**/api/desktop/*",desktop)
+    click("Desktop")
+    click("Review action")
+    p.get_by_text("Open Notepad",exact=True).wait_for()
+    click("Cancel")
+    p.get_by_text("Cancelled",exact=True).wait_for()
+    click("Review action")
+    click("Approve")
+    p.get_by_text("Action dispatched",exact=True).wait_for()
     click("Workspace")
     from PIL import Image
     import io
@@ -130,7 +143,7 @@ with sync_playwright() as pw:
         p.set_viewport_size(dict(width=w,height=720))
         p.reload()
         p.locator('textarea').wait_for()
-        for page in ['Voice','Tasks','Notes','Settings','Mia Core','Workspace','Capabilities','Code graph','Evolution','Experiments','Text skills']:
+        for page in ['Voice','Tasks','Notes','Settings','Mia Core','Desktop','Workspace','Capabilities','Code graph','Evolution','Experiments','Text skills']:
             if w<760 and page in ['Voice','Tasks','Notes','Settings','Mia Core']:
                 click("Sidebar")
             click(page)

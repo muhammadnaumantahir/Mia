@@ -46,3 +46,10 @@ Uses OpenUltron 881ddba memory extractor, chunking, embeddings and graph code ad
 
 ## Vision
 Mia Core → Workspace → Vision accepts one image, a selected PDF page or a browser-approved display capture. A capture stops after one frame. Drag to crop before submitting. Analysis uses the local Ollama endpoint and a user-selected vision model. PDF rendering uses the local backend. The local adapter derives from OpenUltron 881ddba server/vision_mode.py with cloud paths removed.
+
+## Computer control on Windows
+Install requirements.txt, set $env:MIA_DESKTOP="1" in PowerShell before launching the backend and keep the API on trusted loopback. Open Mia Core → Desktop. Each operation has a one-use 60-second review followed by a Windows prompt. No model or tool output can directly approve a request. The feature is disabled by default. When enabled, the local API exposes visible window titles to local clients.
+
+Open Calculator, Notepad, Paint, HTTPS addresses and user folders. Focus, click, move the pointer, scroll or send one navigation key to a selected window. Coordinates are client-relative. Typing supports a limited ASCII set in Notepad. Avoid unsaved or sensitive windows. Input may have irreversible effects. Hold Escape to interrupt typing.
+
+Copy or move a supported document or image up to 32 MiB between existing folders under Desktop, Documents and Downloads. No overwrite. Undo is available in the same panel for 60 seconds and checks file identity and content. Native input adapted from OpenUltron 881ddba desktop_control.py. See third_party/OpenUltron.

@@ -7,3 +7,4 @@ numpy>=1.26,<3
 pypdf>=6,<8
 pypdfium2>=4,<6
 Pillow>=10
+pywin32>=306; sys_platform == "win32"
