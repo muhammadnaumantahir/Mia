@@ -1,4 +1,5 @@
 """Fixed provider destinations and wire formats."""
+from mia.platform.security.secret_store import vault
 import os
 from fastapi import HTTPException
 
@@ -18,7 +19,7 @@ LOCAL = {"ollama","colibri"}
 def headers(provider):
     if provider in LOCAL:
         return {}
-    key=os.getenv(f"MIA_{provider.upper()}_KEY")
+    key=os.getenv(f"MIA_{provider.upper()}_KEY") or vault(provider)
     if not key:
         raise HTTPException(503,f"Configure MIA_{provider.upper()}_KEY on the backend.")
     if provider=="anthropic":

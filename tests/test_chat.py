@@ -76,6 +76,47 @@ class GatewayTests(unittest.TestCase):
         self.responses=[httpx.Response(200,json={})]
         self.assertEqual(self.send().status_code,502)
 
+    def test_vault(self):
+        path="/api/keys/groq"
+        h={"x-mia-vault":"1"}
+        with patch("mia.platform.security.secret_store.backend") as backend:
+            vault=backend.return_value
+            vault.get_password.return_value="demo"
+            self.assertEqual(self.api.put(path,content="demo").status_code,403)
+            r=self.api.put(path,headers=h,content="demo")
+            self.assertTrue(r.json()["saved"])
+            self.assertNotIn("demo",r.text)
+            vault.set_password.assert_called_once_with("Mia.ModelGateway","groq","demo")
+            self.api.delete(path,headers=h)
+            vault.delete_password.assert_called_once()
+            backend.side_effect=RuntimeError()
+            self.assertEqual(self.api.put(path,headers=h,content="demo").status_code,503)
+
+    def test_ollama_stream(self):
+        self.responses=[httpx.Response(200,content=b'{"message":{"content":"Hi"}}\n{"done":true}\n')]
+        lines=self.send(stream=True).text.splitlines()
+        self.assertEqual(json.loads(lines[0]),{"delta":"Hi"})
+        self.assertTrue(json.loads(lines[1])["route"]["ok"])
+
+    @patch.dict(os.environ,MIA_GROQ_KEY="one",MIA_ANTHROPIC_KEY="two")
+    def test_cross(self):
+        opts=dict(provider="groq",alternate="anthropic",alternate_model="other",stream=True)
+        self.assertEqual(self.send(**opts,approved="groq:primary").status_code,403)
+        self.assertFalse(self.calls)
+        opts["approved"]="groq:primary|anthropic:other"
+        self.responses=[httpx.Response(429),httpx.Response(200,content=b'data: {"delta":{"text":"ok"}}\n\ndata: {"type":"message_stop"}\n')]
+        result=self.send(**opts).text
+        self.assertTrue(json.loads(result.splitlines()[-1])["route"]["fallback"])
+        self.assertEqual(self.calls[-1].headers["x-api-key"],"two")
+        self.assertNotIn("authorization",self.calls[-1].headers)
+        self.responses=[httpx.Response(200,content=b'data: {"choices":[{"delta":{"content":"part"}}]}\n')]
+        self.assertIn("error",self.send(**opts).text)
+        self.assertEqual(len(self.calls),3)
+
+    def test_sse(self):
+        self.responses=[httpx.Response(200,content=b'data: {"choices":[{"delta":{"content":"A"}}]}\n\ndata: [DONE]\n')]
+        self.assertIn('"delta": "A"',self.send(provider="colibri",stream=True).text)
+
 class Loopback(unittest.TestCase):
     def test_real_http(self):
         from http.server import BaseHTTPRequestHandler,HTTPServer

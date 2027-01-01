@@ -1,3 +1,4 @@
+import { Vault, readReply } from "./Gateway";
 import { Models, Routing } from "./Tools";
 import React, { useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -33,6 +34,9 @@ function Mia() {
     style: "Balanced",
   });
   const local = ["ollama", "colibri"].includes(provider);
+  const [alternate, chooseAlt] = useState(""),
+    [altModel, typeAlt] = useState(""),
+    [partial, show] = useState("");
   const [route, report] = useState("");
   const [busy, wait] = useState(false),
     [error, warn] = useState(""),
@@ -64,6 +68,10 @@ function Mia() {
   async function send() {
     if (busy || !draft.trim()) return;
     const next: Msg[] = [...messages, { role: "user", content: draft.trim() }];
+    if (alternate && !altModel) {
+      warn("Enter a fallback model or turn off fallback.");
+      return;
+    }
     if (!model) {
       warn("Choose a model in Settings.");
       return;
@@ -75,6 +83,9 @@ function Mia() {
           provider +
           " / " +
           model +
+          (alternate
+            ? " and, on failure, " + alternate + " / " + altModel
+            : "") +
           "? Provider charges may apply.",
       )
     )
@@ -91,7 +102,15 @@ function Mia() {
         body: JSON.stringify({
           ...prefs,
           provider,
-          approved: local ? "" : provider + ":" + model,
+          stream: true,
+          alternate,
+          alternate_model: altModel,
+          approved: local
+            ? ""
+            : provider +
+              ":" +
+              model +
+              (alternate ? "|" + alternate + ":" + altModel : ""),
           model,
           messages: next.slice(-20),
         }),
@@ -105,7 +124,11 @@ function Mia() {
         );
         return;
       }
-      const { content, route } = await response.json();
+      const { content, route, error } = await readReply(response, show);
+      if (error) {
+        warn(error);
+        return;
+      }
       if (route)
         report(
           route.provider +
@@ -126,6 +149,7 @@ function Mia() {
       if (!abort.current.signal.aborted)
         warn("Check Mia’s backend and provider settings.");
     } finally {
+      show("");
       wait(false);
     }
   }
@@ -258,11 +282,15 @@ function Mia() {
                 </div>
               ))}
               {route && <p>{route}</p>}
-              {busy && <p role="status">Thinking…</p>}
+              {busy && (
+                <div className="message" role="status">
+                  {partial || "Thinking…"}
+                </div>
+              )}
               {error && <p role="alert">{error}</p>}
               <div
                 ref={(el) => {
-                  if (messages.length || error)
+                  if (messages.length || error || partial)
                     el?.scrollIntoView({ block: "nearest" });
                 }}
               />
@@ -289,6 +317,8 @@ function Mia() {
                   disabled={busy}
                   value={provider}
                   onChange={(e) => {
+                    chooseAlt("");
+                    typeAlt("");
                     choose(e.target.value);
                     pick("");
                     update({ ...prefs, coding: "", urdu: "", backup: "" });
@@ -310,10 +340,46 @@ function Mia() {
                 </select>
               </label>
               {!local && (
-                <p>
-                  Cloud · Set MIA_{provider.toUpperCase()}_KEY on the backend.
-                  Confirm each message before sending.
-                </p>
+                <>
+                  <Vault key={provider} provider={provider} />
+                  <label>
+                    Automatic fallback
+                    <select
+                      value={alternate}
+                      onChange={(e) => {
+                        chooseAlt(e.target.value);
+                        typeAlt("");
+                      }}
+                    >
+                      <option value="">Off</option>
+                      {[
+                        "openai",
+                        "groq",
+                        "openrouter",
+                        "gemini",
+                        "anthropic",
+                        "mistral",
+                        "deepseek",
+                      ]
+                        .filter((p) => p !== provider)
+                        .map((p) => (
+                          <option key={p}>{p}</option>
+                        ))}
+                    </select>
+                  </label>
+                  {alternate && (
+                    <>
+                      <label>
+                        Fallback model
+                        <input
+                          value={altModel}
+                          onChange={(e) => typeAlt(e.target.value.trim())}
+                        />
+                      </label>
+                      <Vault key={alternate} provider={alternate} />
+                    </>
+                  )}
+                </>
               )}
               <label>
                 {provider === "ollama" ? "Local Ollama model" : "Model ID"}

@@ -5,7 +5,7 @@ with sync_playwright() as pw:
     p=browser.new_page()
     p.set_default_timeout(3500)
     p.on('pageerror',lambda error:print(error))
-    p.route('**/api/chat',lambda route:route.fulfill(json={'content':'Hello there'}))
+    p.route('**/api/chat',lambda route:route.fulfill(content_type="application/x-ndjson",body='{"delta":"Hello "}\n{"delta":"there"}\n{"route":{"provider":"ollama","model":"test","ms":2}}\n'))
     p.goto('http://127.0.0.1:5201')
     def click(name): p.get_by_role('button',name=name,exact=True).first.click()
     p.locator('textarea').fill('hey')
