@@ -1,3 +1,5 @@
+import { Composer } from "./Composer";
+import { operations } from "./sps/evolution/text";
 import { Priority } from "./Priority";
 import React, { useState, useEffect } from "react";
 import { useSaved } from "./Panels";
@@ -190,15 +192,9 @@ export function Desk({ review }: { review: (s: string) => void }) {
 }
 const ops = ["Slug", "Uppercase", "Normalize spaces"];
 function transform(mode: string, input: string) {
-  return mode === "Slug"
-    ? input
-        .trim()
-        .toLowerCase()
-        .replace(/[^\p{L}\p{N}]+/gu, "-")
-        .replace(/^-|-$/g, "")
-    : mode === "Uppercase"
-      ? input.toUpperCase()
-      : input.trim().replace(/\s+/g, " ");
+  return Object.hasOwn(operations, mode)
+    ? operations[mode as keyof typeof operations](input)
+    : input;
 }
 type Revision = { mode: string; time: string };
 export function Lab({ tab }: { tab: string }) {
@@ -300,6 +296,7 @@ export function Lab({ tab }: { tab: string }) {
         onChange={(e) => type(e.target.value)}
       />
       <output>{transform(mode, input)}</output>
+      <Composer input={input} />
       {mode !== active &&
         (!pending ? (
           <button onClick={() => ask(true)}>Review default</button>

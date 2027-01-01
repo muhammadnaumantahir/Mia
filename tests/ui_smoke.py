@@ -90,7 +90,31 @@ with sync_playwright() as pw:
     click('Mia Core'); click('Workspace'); click('Text skills')
     p.get_by_placeholder('Enter text').fill('Hello World')
     assert p.locator('output').inner_text()=='hello-world'
-    p.locator("select").select_option("Uppercase")
+    def teach(first, second):
+        for i,(source,target) in enumerate([("Example One",first),("Example Two",second)],1):
+            p.get_by_label(f"Example {i}",exact=True).fill(source)
+            p.get_by_label(f"Expected {i}",exact=True).fill(target)
+        click("Find steps")
+        click("Approve skill")
+    p.get_by_text("Custom skills",exact=True).click()
+    p.get_by_label("Skill name").fill("Headings")
+    teach("EXAMPLE-ONE","EXAMPLE-TWO")
+    assert p.get_by_label("Custom result").inner_text()=="HELLO-WORLD"
+    assert "Example One" not in p.evaluate("localStorage.getItem('mia.compositions')")
+    click("Workspace");click("Text skills")
+    p.get_by_placeholder("Enter text").fill("Hello World")
+    p.get_by_text("Custom skills",exact=True).click()
+    p.get_by_label("Saved skill").select_option(label="Headings")
+    p.get_by_text("Improve with examples",exact=True).click()
+    teach("example one","example two")
+    assert p.get_by_label("Custom result").inner_text()=="hello world"
+    p.once("dialog",lambda d:d.accept())
+    click("Undo revision")
+    assert p.get_by_label("Custom result").inner_text()=="HELLO-WORLD"
+    p.once("dialog",lambda d:d.accept())
+    click("Delete skill")
+    assert p.get_by_label("Custom result").count()==0
+    p.get_by_label("Text operation").select_option("Uppercase")
     click("Review default"); click("Approve"); click("Evolution")
     p.once("dialog",lambda d:d.accept())
     click("Restore")

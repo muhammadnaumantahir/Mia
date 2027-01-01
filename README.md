@@ -66,3 +66,10 @@ After building the frontend, run tests/studio_browser.py with PYTHONPATH=src and
 
 ## SPS Evolution
 Mia Core → Evolution generates a task priority classifier using an installed Ollama coding model. Review the candidate and its checks before activating it. Tasks → Check priority sends only deadlines and completion flags to Mia. Labels reflect the backend clock at check time. The classifier runs through Nina's restricted interpreter and is verified again on use. Try simpler code requests a replacement from the same model. It must pass the checks and use fewer expression tree nodes. This measures code complexity only. A failed check triggers one automatic repair attempt using the failed check names and restricted source when valid. The active version stays in use until explicit approval. Restore revision revalidates and reinstates the previous approved version within the current activation history. Disable clears the active selection. Revision history and generated source persist in ~/.mia/priority.db after disabling. The browser test uses a fixture model response. This workflow covers task priority only.
+
+## Custom text skills
+Open Mia Core → Text skills → Custom skills. Name a skill and give two to five different inputs with expected outputs. Find steps searches for a shortest sequence of up to four built-in operations. Check the preview on fresh text before approval. Several sequences may fit the same examples. Add examples to rule out unwanted behavior.
+
+Choose a saved skill to run it on the Enter text field. Improve with examples replaces the steps after review using only the new examples. Undo revision restores the preceding saved version. The browser keeps names and up to ten versions of steps per skill in local storage. Examples are discarded when leaving the screen. No model or server is involved. The composition engine accepts trusted string operations only.
+
+Run `node --test tests/composition.mjs` with Node 24 from the repository root.
