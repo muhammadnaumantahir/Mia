@@ -132,12 +132,12 @@ export function Desk({ review }: { review: (s: string) => void }) {
     [error, warn] = useState("");
   return (
     <>
-      <h2>Inspect a file</h2>
+      <h2>Inspect text</h2>
       <p>Preview locally. Only text added to a draft can be sent.</p>
       <input
         aria-label="Choose file"
         type="file"
-        accept=".txt,.md,.csv,.py,.json,.png,.jpg,.jpeg"
+        accept=".txt,.md,.csv,.py,.json"
         onChange={async (e) => {
           const f = e.target.files?.[0];
           if (!f) return;

@@ -93,3 +93,6 @@ def memory(change:Revision,request:Request):
 
 from mia.application.knowledge import router as knowledge_router
 app.include_router(knowledge_router)
+
+from mia.application.vision import router as vision_router
+app.include_router(vision_router)

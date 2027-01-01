@@ -31,6 +31,26 @@ with sync_playwright() as pw:
         click('Add')
         click('Remove')
     click('Mia Core')
+    click("Workspace")
+    from PIL import Image
+    import io
+    data=io.BytesIO()
+    Image.new('RGB',(200,120),'navy').save(data,format="PNG")
+    p.route("**/api/vision",lambda r:r.fulfill(json={"answer":"Image reviewed"}))
+    p.get_by_label("Choose image or PDF").set_input_files(dict(name="photo.png",mimeType="image/png",buffer=data.getvalue()))
+    preview=p.get_by_alt_text("Analysis preview")
+    preview.wait_for()
+    preview.scroll_into_view_if_needed()
+    rect=preview.bounding_box()
+    p.mouse.move(rect['x']+5,rect['y']+5)
+    p.mouse.down()
+    p.mouse.move(rect['x']+95,rect['y']+70)
+    p.mouse.up()
+    p.wait_for_function("document.querySelector('img[alt=\"Analysis preview\"]').naturalWidth===90")
+    p.get_by_label("Ollama vision model").fill("demo")
+    click("Analyze locally")
+    p.get_by_text("Image reviewed").wait_for()
+    click("Clear preview")
     click('Code graph')
     def knowledge(route):
         op=route.request.post_data_json["op"]

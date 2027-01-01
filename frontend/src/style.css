@@ -282,3 +282,4 @@ meter {
     padding-top: 3vh;
   }
 }
+fieldset{min-width:0;padding:0;border:0}fieldset input{max-width:100%}

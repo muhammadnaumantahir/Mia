@@ -43,3 +43,6 @@ Settings → Personal memory saves explicitly entered facts to ~/.mia/memory_fac
 Settings → Suggest memories runs the local Ollama extractor on new short user turns. Suggestions stay in session until approved or dismissed. Only approved facts become recallable. Mia Core → Knowledge indexes explicit files under ~/.mia/knowledge.sqlite. Re-index by name to replace. Maximum 8 MB, 200 PDF pages, one million extracted characters, 256 chunks per file. Text PDFs only. Install nomic-embed-text in local Ollama before indexing for hybrid cosine/keyword retrieval. Without embeddings re-index after setup. Search results can be added to a draft for review. The topic graph derives mentions from frequent terms in indexed documents and approved facts, not inferred causal relationships. It is separate from the SPS component tree.
 
 Uses OpenUltron 881ddba memory extractor, chunking, embeddings and graph code adapted under L4. See third_party/OpenUltron.
+
+## Vision
+Mia Core → Workspace → Vision accepts one image, a selected PDF page or a browser-approved display capture. A capture stops after one frame. Drag to crop before submitting. Analysis uses the local Ollama endpoint and a user-selected vision model. PDF rendering uses the local backend. The local adapter derives from OpenUltron 881ddba server/vision_mode.py with cloud paths removed.

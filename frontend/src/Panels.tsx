@@ -1,3 +1,4 @@
+import { Vision } from "./Vision";
 import { Knowledge } from "./Knowledge";
 import { Audio, Lab, Desk } from "./Tools";
 import React, { useEffect, useRef, useState } from "react";
@@ -194,7 +195,10 @@ export function Core({ review }: { review: (s: string) => void }) {
       {tab === "Knowledge" ? (
         <Knowledge review={review} />
       ) : tab === "Workspace" ? (
-        <Desk review={review} />
+        <>
+          <Desk review={review} />
+          <Vision />
+        </>
       ) : tab === "Text skills" ? (
         <Lab key={tab} tab={tab} />
       ) : tab === "Code graph" ? (
