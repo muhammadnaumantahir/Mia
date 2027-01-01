@@ -1,0 +1,1 @@
+{"productName":"Mia","identifier":"com.rumitech.mia","build":{"beforeDevCommand":"npm run dev -- --strictPort","devUrl":"http://localhost:5173","frontendDist":"../dist"},"app":{"windows":[{"title":"Mia","width":1120,"height":750}]}}

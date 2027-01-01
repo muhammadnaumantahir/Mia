@@ -1,0 +1,17 @@
+{
+  "name": "mia",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit --jsx react-jsx --moduleResolution bundler --module esnext --target es2022 --strict src/main.tsx && vite build"
+  },
+  "dependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.8"
+  }
+}
