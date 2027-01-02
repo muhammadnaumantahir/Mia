@@ -1,3 +1,4 @@
+import { Handoff, type Board } from "./Handoff";
 import { Studio } from "./Studio";
 import { Desktop } from "./Desktop";
 import { Vision } from "./Vision";
@@ -108,9 +109,8 @@ export function Voice({ review }: { review: (s: string) => void }) {
     </section>
   );
 }
-type Entry = { title: string; done: boolean };
-export function Workspace({ kind }: { kind: string }) {
-  const [rows, save] = useSaved<Entry[]>(kind, []);
+export function Workspace({ board }: { board: Board }) {
+  const { Notes: rows, saveNotes: save } = board;
   const [title, type] = useState("");
   return (
     <>
@@ -119,43 +119,38 @@ export function Workspace({ kind }: { kind: string }) {
         onSubmit={(e) => {
           e.preventDefault();
           if (title.trim()) {
-            save([{ title: title.trim(), done: false }, ...rows]);
+            save([
+              { id: crypto.randomUUID(), title: title.trim(), done: false },
+              ...rows,
+            ]);
             type("");
           }
         }}
       >
-        <input
-          aria-label={kind}
-          placeholder={kind === "Tasks" ? "Add a task" : "Write a private note"}
+        <textarea
+          rows={2}
+          aria-label="Notes"
+          placeholder="Write a private note"
           value={title}
           onChange={(e) => type(e.target.value)}
         />
         <button disabled={!title.trim()}>Add</button>
       </form>
-      {!rows.length && <p>No {kind.toLowerCase()} yet.</p>}
+      {!rows.length && <p>No notes yet.</p>}
       {rows.map((r, i) => (
-        <div className="row" key={i}>
-          {kind === "Tasks" && (
-            <input
-              aria-label="Complete task"
-              type="checkbox"
-              checked={r.done}
-              onChange={() =>
-                save(
-                  rows.map((x, j) => (i === j ? { ...x, done: !x.done } : x)),
-                )
-              }
-            />
-          )}
-          <span style={{ textDecoration: r.done ? "line-through" : "" }}>
-            {r.title}
-          </span>
-          <button
-            aria-label="Remove"
-            onClick={() => save(rows.filter((_, j) => i !== j))}
-          >
-            <Trash2 />
-          </button>
+        <div key={r.id ?? i}>
+          <div className="row">
+            <span style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
+              {r.title}
+            </span>
+            <button
+              aria-label="Remove"
+              onClick={() => save(rows.filter((_, j) => i !== j))}
+            >
+              <Trash2 />
+            </button>
+          </div>
+          <Handoff board={board} text={r.title} to="Tasks" />
         </div>
       ))}
     </>

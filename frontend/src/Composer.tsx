@@ -1,27 +1,7 @@
 import React, { useState } from "react";
 import { compose, run, type Example } from "./sps/evolution/composition";
 import { operations } from "./sps/evolution/text";
-type Skill = { name: string; versions: string[][] };
-const key = "mia.compositions";
-function load(): Skill[] {
-  const skills: Skill[] = JSON.parse(localStorage.getItem(key) ?? "[]");
-  if (
-    !Array.isArray(skills) ||
-    skills.some(
-      (s) =>
-        typeof s.name !== "string" ||
-        !Array.isArray(s.versions) ||
-        !s.versions.length,
-    )
-  )
-    throw Error("Invalid skills");
-  for (const skill of skills)
-    for (const steps of skill.versions) {
-      if (!Array.isArray(steps)) throw Error("Invalid steps");
-      run(operations, steps, "");
-    }
-  return skills;
-}
+import { key, load, type Skill } from "./sps/evolution/saved";
 function blank() {
   return { input: "", expected: "" };
 }

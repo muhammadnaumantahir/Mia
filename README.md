@@ -73,3 +73,6 @@ Open Mia Core → Text skills → Custom skills. Name a skill and give two to fi
 Choose a saved skill to run it on the Enter text field. Improve with examples replaces the steps after review using only the new examples. Undo revision restores the preceding saved version. The browser keeps names and up to ten versions of steps per skill in local storage. Examples are discarded when leaving the screen. No model or server is involved. The composition engine accepts trusted string operations only.
 
 Run `node --test tests/composition.mjs` with Node 24 from the repository root.
+
+## Using text across screens
+In Notes, expand Use text. In Tasks, open Edit or share → Use text. Optionally choose a saved skill and check the preview. Each nonblank note line becomes a task, skipping repeated lines and matching open titles. A batch can add up to 100 tasks with up to 500 characters each. A task can be copied to a note. Either screen can append text to a chat draft. Nothing is sent automatically.

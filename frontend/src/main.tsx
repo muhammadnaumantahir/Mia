@@ -1,3 +1,4 @@
+import type { Item } from "./sps/evolution/handoff";
 import { Agenda } from "./Agenda";
 import { knowledge } from "./Knowledge";
 import { Memory } from "./Memory";
@@ -26,6 +27,9 @@ import { Core, Ribbon, Voice, Workspace, useSaved } from "./Panels";
 import "./style.css";
 type Msg = { role: "user" | "assistant"; content: string };
 function Mia() {
+  const [Tasks, saveTasks] = useSaved<Item[]>("Tasks", []);
+  const [Notes, saveNotes] = useSaved<Item[]>("Notes", []);
+  const board = { Tasks, Notes, saveTasks, saveNotes, review };
   const [chats, set] = useSaved<Msg[][]>("history", []),
     [id, select] = useState(-1);
   const [draft, edit] = useState(""),
@@ -276,7 +280,7 @@ function Mia() {
             </button>
           )}
         </header>
-        <Agenda visible={page === "Tasks"} />
+        <Agenda board={board} visible={page === "Tasks"} />
         <article key={page} hidden={page === "Tasks"}>
           {page === "Chat" ? (
             <>
@@ -481,7 +485,7 @@ function Mia() {
               </button>
             </>
           ) : page === "Tasks" ? null : (
-            <Workspace kind={page} />
+            <Workspace board={board} />
           )}
         </article>
         {page === "Chat" && (

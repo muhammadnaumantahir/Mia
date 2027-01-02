@@ -73,6 +73,22 @@ if __name__=="__main__":
                 click("Add")
                 click("Check priority")
                 page.get_by_text("undated",exact=True).wait_for()
+            click("Notes")
+            page.get_by_label("Notes",exact=True).fill("Review\nWrite report\nWrite report")
+            click("Add")
+            page.get_by_text("Use text",exact=True).first.click()
+            assert page.get_by_label("Transfer preview").inner_text()=="Write report"
+            click("Create tasks")
+            click("Tasks")
+            assert page.get_by_label("Complete task").count()==2
+            page.get_by_text("Edit or share").first.click()
+            page.get_by_text("Use text",exact=True).first.click()
+            click("Save note")
+            page.get_by_label("Destination").select_option("Draft")
+            click("Add to draft")
+            assert page.locator("textarea").input_value()=="Write report"
+            click("Notes")
+            page.get_by_text("Write report",exact=True).wait_for()
             print("Studio browser checks passed")
             browser.close()
         server.should_exit=True

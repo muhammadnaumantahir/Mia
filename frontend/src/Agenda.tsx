@@ -1,21 +1,14 @@
 import { priority } from "./Priority";
 import React, { useState, useEffect } from "react";
 import { Trash2 } from "lucide-react";
-import { useSaved } from "./Panels";
-type Task = {
-  id?: string;
-  title: string;
-  done: boolean;
-  due?: string;
-  until?: number;
-  silent?: boolean;
-};
-export function Agenda({ visible }: { visible: boolean }) {
+import { Handoff, type Board } from "./Handoff";
+import type { Item as Task } from "./sps/evolution/handoff";
+export function Agenda({ visible, board }: { visible: boolean; board: Board }) {
   const [classification, classify] = useState<{
     list: Task[];
     labels: string[];
   }>();
-  const [tasks, save] = useSaved<Task[]>("Tasks", []);
+  const { Tasks: tasks, saveTasks: save } = board;
   const [title, type] = useState(""),
     [due, date] = useState(""),
     [now, set] = useState(Date.now()),
@@ -180,6 +173,7 @@ export function Agenda({ visible }: { visible: boolean }) {
               </div>
               <details>
                 <summary>Edit or share</summary>
+                <Handoff board={board} text={t.title} to="Notes" />
                 <label>
                   Title
                   <input
