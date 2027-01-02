@@ -16,6 +16,7 @@ BASE = {
     "glm":"https://api.z.ai/api/paas/v4",
     "nvidia":"https://integrate.api.nvidia.com/v1",
     "omniroute":"http://127.0.0.1:20128/v1",
+    "freellmapi":"http://127.0.0.1:3001/v1",
     "custom":os.getenv("MIA_CUSTOM_BASE","").rstrip("/"),
 }
 LOCAL = {"ollama","colibri"}
@@ -29,7 +30,11 @@ def headers(provider):
         if url.scheme!="https" or not url.hostname or url.username is not None or url.query or url.fragment or "\\" in BASE[provider]:
             raise HTTPException(503,"Set MIA_CUSTOM_BASE to a trusted HTTPS API base.")
     if provider=="omniroute" and not os.getenv("MIA_OMNIROUTE_KEY"):
-        return {}
+        try:
+            token=vault(provider)
+        except HTTPException:
+            token=None
+        return {"Authorization":"Bearer "+token} if token else {}
     key=os.getenv(f"MIA_{provider.upper()}_KEY") or vault(provider)
     if not key:
         raise HTTPException(503,f"Configure MIA_{provider.upper()}_KEY on the backend.")

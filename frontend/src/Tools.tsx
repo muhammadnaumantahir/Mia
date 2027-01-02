@@ -11,6 +11,17 @@ export function Models({
   provider: string;
   pick: (s: string) => void;
 }) {
+  if (provider === "freellmapi" || provider === "omniroute")
+    return <RouterModels provider={provider} pick={pick} />;
+  return <DirectModels provider={provider} pick={pick} />;
+}
+function DirectModels({
+  provider,
+  pick,
+}: {
+  provider: string;
+  pick: (id: string) => void;
+}) {
   const [names, set] = useState<string[]>([]),
     [info, status] = useState("");
   async function refresh() {
@@ -393,5 +404,108 @@ export function Routing({
         </div>
       ))}
     </details>
+  );
+}
+
+function RouterModels({
+  provider,
+  pick,
+}: {
+  provider: string;
+  pick: (id: string) => void;
+}) {
+  const [rows, set] = useState<{ id: string; owner: string }[]>([]),
+    [owner, filter] = useState(""),
+    [query, search] = useState(""),
+    [busy, wait] = useState(false),
+    [message, warn] = useState(""),
+    [limit, more] = useState(40);
+  const owners = Array.from(new Set(rows.map((r) => r.owner))).sort();
+  const matches = rows.filter(
+    (r) =>
+      (!owner || r.owner === owner) &&
+      (r.owner + " " + r.id).toLowerCase().includes(query.trim().toLowerCase()),
+  );
+  async function refresh() {
+    wait(true);
+    warn("");
+    set([]);
+    filter("");
+    search("");
+    more(40);
+    try {
+      const r = await fetch(
+        "/api/models?provider=" + provider + "&catalog=true",
+        { signal: AbortSignal.timeout(12000) },
+      );
+      const data = await r.json();
+      if (!r.ok || !Array.isArray(data)) throw Error();
+      set(data);
+      if (!data.length)
+        warn("No models exposed. Enable providers in the router.");
+    } catch {
+      warn("Check the router, port and API key.");
+    } finally {
+      wait(false);
+    }
+  }
+  return (
+    <section>
+      <p>
+        {provider === "freellmapi"
+          ? "FreeLLMAPI · port 3001 · use your unified key"
+          : "OmniRoute · port 20128 · optional key"}
+        . Requests may go to cloud providers. The router controls final routing.
+      </p>
+      {provider === "freellmapi" && (
+        <button onClick={() => pick("auto")}>Use automatic routing</button>
+      )}
+      <button disabled={busy} onClick={refresh}>
+        {busy ? "Loading…" : "Find models"}
+      </button>
+      <p role="status">{message}</p>
+      {rows.length > 0 && (
+        <>
+          <label>
+            Router provider
+            <select
+              value={owner}
+              onChange={(e) => {
+                filter(e.target.value);
+                more(40);
+              }}
+            >
+              <option value="">All providers ({owners.length})</option>
+              {owners.map((x) => (
+                <option key={x}>{x}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Search models
+            <input
+              value={query}
+              onChange={(e) => {
+                search(e.target.value);
+                more(40);
+              }}
+            />
+          </label>
+          <p>{matches.length} matches</p>
+          {matches.slice(0, limit).map((r) => (
+            <button
+              style={{ maxWidth: "100%", overflowWrap: "anywhere" }}
+              key={JSON.stringify(r)}
+              onClick={() => pick(r.id)}
+            >
+              {r.owner} · {r.id}
+            </button>
+          ))}
+          {matches.length > limit && (
+            <button onClick={() => more(limit + 40)}>Show more</button>
+          )}
+        </>
+      )}
+    </section>
   );
 }

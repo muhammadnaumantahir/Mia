@@ -85,15 +85,31 @@ async def complete(turn,task,messages):
         if "route" in item:
             return dict(content=content,route=item["route"])
 
-async def discover(provider):
+async def discover(provider,catalog=False):
     if provider not in BASE:
         raise HTTPException(400,"Unknown provider")
     ollama=provider=="ollama"
     try:
         async with client() as http:
-            response=await http.get(BASE[provider]+("/tags" if ollama else "/models"),headers=headers(provider),timeout=5)
+            response=await http.get(BASE[provider]+("/tags" if ollama else "/models"),headers=headers(provider),timeout=10 if provider in ("freellmapi","omniroute") else 5)
             response.raise_for_status()
             data=response.json()
-            return [item["name" if ollama else "id"] for item in data["models" if ollama else "data"]][:300]
+            rows = data["models" if ollama else "data"]
+            if not isinstance(rows,list):
+                raise ValueError()
+            result = {}
+            for item in rows:
+                if not isinstance(item,dict):
+                    continue
+                name = item.get("name" if ollama else "id")
+                if not isinstance(name,str) or not name.strip():
+                    continue
+                owner = item.get("owned_by") or item.get("provider")
+                if not isinstance(owner,str) or not owner.strip():
+                    owner = name.split("/",1)[0] if provider=="omniroute" and "/" in name else provider
+                result.setdefault((owner,name),{"owner":owner,"id":name})
+            if catalog:
+                return list(result.values())
+            return list(dict.fromkeys(x["id"] for x in result.values()))
     except (httpx.HTTPError,ValueError,TypeError,KeyError):
         raise HTTPException(503,"Model discovery unavailable. Check provider settings.")

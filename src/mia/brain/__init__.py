@@ -1,7 +1,7 @@
 """Build privacy-bounded chat context independently of provider protocols."""
 import re
 from typing import Literal
-from pydantic import BaseModel, Field, ConfigDict
+from pydantic import BaseModel, Field, ConfigDict, model_validator
 
 TAG = r"^[a-zA-Z0-9_@][a-zA-Z0-9_@./:-]{0,119}$"
 
@@ -11,11 +11,11 @@ class Message(BaseModel):
 
 class Turn(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    model: str = Field(pattern=TAG)
+    model: str = Field(min_length=1,max_length=512)
     provider: str = "ollama"
     approved: str = ""
     alternate: str = ""
-    alternate_model: str = Field(default="",pattern="^$|"+TAG)
+    alternate_model: str = Field(default="",max_length=512)
     stream: bool = False
     recall: bool = False
     messages: list[Message] = Field(min_length=1, max_length=20)
@@ -24,6 +24,18 @@ class Turn(BaseModel):
     urdu: str = Field(default="",pattern="^$|"+TAG)
     compact: bool = False
     style: Literal["Balanced","Concise","Detailed"] = "Balanced"
+
+    @model_validator(mode="after")
+    def check_ids(self):
+        for provider, name in ((self.provider,self.model),(self.alternate,self.alternate_model)):
+            if not name:
+                continue
+            if provider in ("freellmapi","omniroute"):
+                if not name.isprintable() or name.strip()!=name or "|" in name:
+                    raise ValueError("Invalid router model ID")
+            elif not re.fullmatch(TAG,name):
+                raise ValueError("Invalid model ID")
+        return self
 
 def prepare(turn):
     last = turn.messages[-1]

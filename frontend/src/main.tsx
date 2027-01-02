@@ -432,6 +432,7 @@ function Mia() {
                     "glm",
                     "nvidia",
                     "omniroute",
+                    "freellmapi",
                     "custom",
                   ].map((v) => (
                     <option key={v}>{v}</option>
@@ -440,14 +441,7 @@ function Mia() {
               </label>
               {!local && (
                 <>
-                  {provider === "omniroute" ? (
-                    <p>
-                      Loopback router · may forward to cloud. Optional
-                      MIA_OMNIROUTE_KEY.
-                    </p>
-                  ) : (
-                    <Vault key={provider} provider={provider} />
-                  )}
+                  <Vault key={provider} provider={provider} />
                   <label>
                     Automatic fallback
                     <select
@@ -469,6 +463,7 @@ function Mia() {
                         "glm",
                         "nvidia",
                         "omniroute",
+                        "freellmapi",
                         "custom",
                       ]
                         .filter((p) => p !== provider)
@@ -487,6 +482,13 @@ function Mia() {
                         />
                       </label>
                       <Vault key={alternate} provider={alternate} />
+                      {["freellmapi", "omniroute"].includes(alternate) && (
+                        <Models
+                          key={"alt-" + alternate}
+                          provider={alternate}
+                          pick={typeAlt}
+                        />
+                      )}
                     </>
                   )}
                 </>

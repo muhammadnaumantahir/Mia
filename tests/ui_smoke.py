@@ -192,6 +192,15 @@ with sync_playwright() as pw:
     p.get_by_text('Brain & routing').click()
     p.get_by_label('Low memory').check()
     p.get_by_label('Coding model').fill('coder')
+    p.route("**/api/models?*catalog=true",lambda r:r.fulfill(json=[
+        {"owner":"a","id":"a/first"},{"owner":"b","id":"b/second"}]))
+    for gateway in ("freellmapi","omniroute"):
+        p.locator("select").first.select_option(gateway)
+        click("Find models")
+        p.get_by_label("Router provider").select_option("b")
+        p.get_by_label("Search models").fill("second")
+        click("b · b/second")
+        assert p.get_by_label("Model ID").input_value()=="b/second"
     p.locator('select').first.select_option('groq')
     p.get_by_label('Model ID').fill('demo')
     click('Back to chat')

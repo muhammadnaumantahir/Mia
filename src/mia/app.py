@@ -35,8 +35,8 @@ async def reply(turn:Turn):
     return await complete(turn,task,messages)
 
 @app.get("/api/models")
-async def models(provider:str="ollama"):
-    return await discover(provider)
+async def models(provider:str="ollama",catalog:bool=False):
+    return await discover(provider,catalog)
 
 @app.get("/api/routes")
 def history():

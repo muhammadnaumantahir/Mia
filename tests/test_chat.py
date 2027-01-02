@@ -72,6 +72,23 @@ class GatewayTests(unittest.TestCase):
             self.assertEqual(self.send(provider="custom",approved="custom:primary").status_code,503)
             self.assertFalse(self.calls)
 
+    def test_router_catalog(self):
+        items=[{"id":f"vendor/model-{i}","owned_by":"vendor"} for i in range(350)]
+        items.append({"id":"next/large+fast"})
+        for provider in ("freellmapi","omniroute"):
+            with patch.dict(os.environ,{"MIA_"+provider.upper()+"_KEY":"unified"}):
+                self.responses=[httpx.Response(200,json={"data":items})]
+                catalog=self.api.get("/api/models",params={"provider":provider,"catalog":True}).json()
+                self.assertEqual(len(catalog),351)
+                self.assertEqual(catalog[-1]["owner"],"next" if provider=="omniroute" else provider)
+                self.assertEqual(self.calls[-1].headers["authorization"],"Bearer unified")
+                self.assertEqual(str(self.calls[-1].url),BASE[provider]+"/models")
+                self.responses=[httpx.Response(200,json={"choices":[{"message":{"content":"ok"}}]})]
+                r=self.api.post("/api/chat",json={"provider":provider,"model":catalog[-1]["id"],
+                    "approved":provider+":next/large+fast","messages":[{"role":"user","content":"hello"}]})
+                self.assertEqual(r.json()["content"],"ok")
+                self.assertEqual(json.loads(self.calls[-1].content)["model"],"next/large+fast")
+
     def test_models(self):
         self.responses=[httpx.Response(200,json={"models":[{"name":"local"}]}),httpx.Response(503)]
         self.assertEqual(self.api.get("/api/models").json(),["local"])
