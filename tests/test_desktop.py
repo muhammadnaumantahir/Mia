@@ -69,6 +69,34 @@ class Desktop(TestCase):
         self.dst.write_text("existing")
         self.assertEqual(self.post().status_code,409)
 
+    def test_devices(self):
+        with patch.object(desktop.pilot,"adjust") as adjust:
+            for name,level in [("volume","0"),("brightness","55")]:
+                r=self.post(name,level)
+                self.assertEqual(r.status_code,200)
+                self.approve(r)
+                adjust.assert_called_with(name,int(level))
+            self.assertEqual(self.post("brightness","0").status_code,409)
+            self.assertEqual(self.post("volume","101").status_code,409)
+
+    def test_folders(self):
+        self.approve(self.post("create folder","Documents/Reports"))
+        self.assertIn("Reports",self.approve(self.post("list folder","Documents")).json()["status"])
+        self.assertEqual(self.post("create folder","Documents/../X").status_code,409)
+
+    def test_pilot(self):
+        with patch.object(desktop.windows,"windows",return_value=[(4,9,"Demo")]),patch.object(desktop.windows,"execute") as execute:
+            plan=desktop.prepare(desktop.Action(action="desktop pilot",hwnd=4,value="move 10 20 | click 10 20 | key Tab"))
+            execute.assert_not_called()
+            desktop.perform(plan)
+            self.assertEqual([x.args[1] for x in execute.call_args_list],["move pointer","click","key"])
+        with patch.object(desktop.pilot,"propose",return_value="https://example.org | link About | down"),patch.object(desktop.pilot,"browser",return_value="About us") as browser:
+            r=self.post("browser pilot","read about page","local")
+            browser.assert_not_called()
+            self.assertIn("link About",r.json()["summary"])
+            self.assertEqual(self.approve(r).json()["status"],"About us")
+        self.assertEqual(self.post("browser pilot","file:///tmp | down","").status_code,409)
+
     def test_launch(self):
         with patch.object(desktop.webbrowser,"open",return_value=True) as launch:
             r=self.post("open website","https://example.org")

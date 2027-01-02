@@ -54,6 +54,7 @@ class GatewayTests(unittest.TestCase):
         self.assertEqual(self.send(backup="backup").status_code,502)
         self.assertEqual(len(self.calls),1)
 
+    @patch.dict(BASE,custom="https://llm.example/v1")
     def test_providers(self):
         for provider in BASE.keys()-{"ollama"}:
             with self.subTest(provider=provider),patch.dict(os.environ,{"MIA_"+provider.upper()+"_KEY":"test-key"}):
@@ -65,6 +66,11 @@ class GatewayTests(unittest.TestCase):
                 self.assertEqual(result.json()["content"],"yes")
                 self.assertTrue(str(self.calls[-1].url).startswith(BASE[provider]))
                 self.assertNotIn("test-key",self.api.get("/api/routes").text)
+
+    def test_custom_requires_https(self):
+        with patch.dict(BASE,custom="http://llm.example/v1"):
+            self.assertEqual(self.send(provider="custom",approved="custom:primary").status_code,503)
+            self.assertFalse(self.calls)
 
     def test_models(self):
         self.responses=[httpx.Response(200,json={"models":[{"name":"local"}]}),httpx.Response(503)]

@@ -58,6 +58,8 @@ async def credentials(provider:str,request:Request):
 from typing import Literal
 from fastapi.concurrency import run_in_threadpool
 from mia.sps.layers.execution.modules.execution_adapters.voice.wake_session import recognize
+from mia.application import speaker
+app.include_router(speaker.router)
 
 @app.post("/api/voice")
 async def voice(request: Request, language: Literal["en","ur","auto"]="auto", follow: bool=False):
@@ -69,6 +71,8 @@ async def voice(request: Request, language: Literal["en","ur","auto"]="auto", fo
     if not audio.startswith(b"\x1aE\xdf\xa3"):
         raise HTTPException(400,"Expected WebM audio")
     try:
+        if not await run_in_threadpool(speaker.accepted,bytes(audio)):
+            return {"action":"ignore","text":""}
         return await run_in_threadpool(recognize,bytes(audio),language,follow)
     except Exception:
         raise HTTPException(503,"Check the local Whisper model and voice dependencies.") from None

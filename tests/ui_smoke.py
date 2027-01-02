@@ -69,6 +69,31 @@ with sync_playwright() as pw:
     click("Analyze locally")
     p.get_by_text("Image reviewed").wait_for()
     click("Clear preview")
+    p.get_by_text("Live observation",exact=True).click()
+    p.evaluate("""()=>{
+      const camera=async()=>{
+        const c=document.createElement('canvas')
+        c.width=160;c.height=120
+        const stream=c.captureStream(10)
+        window.track=stream.getVideoTracks()[0]
+        const id=setInterval(()=>{c.getContext('2d').fillRect(0,0,160,120);if(window.track.readyState==='ended')clearInterval(id)},50)
+        return stream
+      }
+      navigator.mediaDevices.getDisplayMedia=camera
+      window.originalCamera=navigator.mediaDevices.getUserMedia
+      navigator.mediaDevices.getUserMedia=camera
+    }""")
+    p.route("**/api/gesture",lambda r:r.fulfill(json={"palm":True}))
+    p.get_by_label("Open palm stops webcam and speech").check()
+    click("Start webcam")
+    p.get_by_text("Open palm detected · stopped").wait_for()
+    assert p.evaluate("window.track.readyState==='ended'")
+    p.get_by_label("Observation model").fill("fixture")
+    click("Watch screen")
+    p.get_by_text("Image reviewed").wait_for()
+    click("Stop capture")
+    assert p.evaluate("window.track.readyState==='ended'")
+    p.evaluate("()=>{navigator.mediaDevices.getUserMedia=window.originalCamera}")
     click('Code graph')
     def knowledge(route):
         op=route.request.post_data_json["op"]
@@ -158,6 +183,11 @@ with sync_playwright() as pw:
     assert len(calls)==2 and 'follow=true' in calls[1]
     p.keyboard.press("Escape")
     assert p.evaluate("window.released")
+    p.get_by_text("Hands-free conversation").click()
+    p.get_by_label("Keep listening",exact=False).check()
+    click("Enable hands-free")
+    click("Notes")
+    click("Stop background microphone")
     click('Settings')
     p.get_by_text('Brain & routing').click()
     p.get_by_label('Low memory').check()

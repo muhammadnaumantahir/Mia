@@ -1,3 +1,4 @@
+import { Speaker } from "./Sensors";
 import { useWorkflows } from "./Workflows";
 import type { Item } from "./sps/evolution/handoff";
 import { Agenda } from "./Agenda";
@@ -289,6 +290,12 @@ function Mia() {
             </button>
           )}
         </header>
+        <HandsFree
+          key={provider + ":" + model}
+          visible={page === "Voice"}
+          provider={provider}
+          model={model}
+        />
         <Agenda board={board} visible={page === "Tasks"} />
         <article key={page} hidden={page === "Tasks"}>
           {page === "Chat" ? (
@@ -338,7 +345,7 @@ function Mia() {
           ) : page === "Voice" ? (
             <>
               <Voice review={review} />
-              <HandsFree provider={provider} model={model} />
+              <Speaker />
             </>
           ) : page === "Mia Core" ? (
             <Core engine={engine} review={review} />
@@ -422,6 +429,10 @@ function Mia() {
                     "anthropic",
                     "mistral",
                     "deepseek",
+                    "glm",
+                    "nvidia",
+                    "omniroute",
+                    "custom",
                   ].map((v) => (
                     <option key={v}>{v}</option>
                   ))}
@@ -429,7 +440,14 @@ function Mia() {
               </label>
               {!local && (
                 <>
-                  <Vault key={provider} provider={provider} />
+                  {provider === "omniroute" ? (
+                    <p>
+                      Loopback router · may forward to cloud. Optional
+                      MIA_OMNIROUTE_KEY.
+                    </p>
+                  ) : (
+                    <Vault key={provider} provider={provider} />
+                  )}
                   <label>
                     Automatic fallback
                     <select
@@ -448,6 +466,10 @@ function Mia() {
                         "anthropic",
                         "mistral",
                         "deepseek",
+                        "glm",
+                        "nvidia",
+                        "omniroute",
+                        "custom",
                       ]
                         .filter((p) => p !== provider)
                         .map((p) => (

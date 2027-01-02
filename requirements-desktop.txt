@@ -1,0 +1,8 @@
+-r requirements.txt
+-r requirements-voice.txt
+onnxruntime
+mediapipe
+psutil
+screen-brightness-control
+pycaw; sys_platform == "win32"
+playwright

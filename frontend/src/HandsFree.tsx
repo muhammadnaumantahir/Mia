@@ -3,9 +3,11 @@ import { awake } from "./awake";
 import { readReply } from "./Gateway";
 
 export function HandsFree({
+  visible,
   provider,
   model,
 }: {
+  visible: boolean;
   provider: string;
   model: string;
 }) {
@@ -14,13 +16,18 @@ export function HandsFree({
     [running, on] = useState(false),
     [question, ask] = useState(""),
     [answer, show] = useState("");
+  const [background, allow] = useState(false);
+  const bg = useRef(false);
+  useEffect(() => {
+    if (!visible && !bg.current) end.current();
+  }, [visible]);
   const end = useRef<() => void>(() => {});
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (e.key === "Escape") end.current();
     };
     const hide = () => {
-      if (document.hidden) end.current();
+      if (document.hidden && !bg.current) end.current();
     };
     document.addEventListener("visibilitychange", hide);
     window.addEventListener("keydown", key);
@@ -186,10 +193,19 @@ export function HandsFree({
       stop("Microphone or WebM recording unavailable.");
     }
   }
+  if (!visible)
+    return running ? (
+      <button onClick={() => end.current()}>Stop background microphone</button>
+    ) : null;
   if (!["ollama", "colibri"].includes(provider) || !model)
     return <p>Select a local model for hands-free mode.</p>;
   return (
-    <details onToggle={e=>{if(!e.currentTarget.open)end.current()}}>
+    <details
+      open={running || undefined}
+      onToggle={(e) => {
+        if (!e.currentTarget.open) end.current();
+      }}
+    >
       <summary>Hands-free conversation</summary>
       <p>
         Speech clips go to local Whisper while enabled. Say “Hey Mia” or follow
@@ -206,6 +222,18 @@ export function HandsFree({
           <option value="en">English</option>
           <option value="ur">Urdu</option>
         </select>
+      </label>
+      <label>
+        <input
+          type="checkbox"
+          disabled={running}
+          checked={background}
+          onChange={(e) => {
+            bg.current = e.target.checked;
+            allow(bg.current);
+          }}
+        />
+        Keep listening across screens and hidden tabs while Mia is open
       </label>
       <button onClick={() => (running ? end.current() : begin())}>
         {running ? "Stop session" : "Enable hands-free"}

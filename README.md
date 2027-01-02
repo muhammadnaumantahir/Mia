@@ -32,7 +32,7 @@ For optional cloud access set MIA_<PROVIDER>_KEY in the backend environment (upp
 Run with PYTHONPATH=src using python -m unittest discover -s tests -p test_chat.py. Provider tests use mock responses and one loopback HTTP fixture. Live model availability and provider-specific model options require separate verification.
 
 ## Hands-free voice
-Install requirements-voice.txt with pip and set MIA_WHISPER_MODEL to a local multilingual Faster-Whisper model folder (or cache the base model separately). No automatic weight download. Start the backend again. Select a trusted local chat model. Open Voice → Hands-free conversation. Use headphones and a WebM-capable browser. All detected utterances, including before wake, are transcribed locally. Whisper temporarily writes the clip and attempts deletion after inference. No speaker authentication. Use “Hey Mia” with a question, or speak within eight seconds after the wake phrase. Follow-up window is six seconds. Escape or leaving Voice ends capture. Spoken answers require an installed local English or Urdu voice.
+Install requirements-voice.txt with pip and set MIA_WHISPER_MODEL to a local multilingual Faster-Whisper model folder (or cache the base model separately). No automatic weight download. Start the backend again. Select a trusted local chat model. Open Voice → Hands-free conversation. Use headphones and a WebM-capable browser. By default all detected utterances, including before wake, are transcribed locally. Whisper temporarily writes the clip and attempts deletion after inference. Optional speaker filtering is described below. Use “Hey Mia” with a question, or speak within eight seconds after the wake phrase. Follow-up window is six seconds. Escape stops capture. Leaving Voice stops capture unless background listening is selected. Spoken answers require an installed local English or Urdu voice.
 
 Adapted OpenUltron 881ddba Faster-Whisper, speech contracts and audio context recovery. See third_party/OpenUltron for upstream terms.
 
@@ -50,7 +50,7 @@ Mia Core → Workspace → Vision accepts one image, a selected PDF page or a br
 ## Computer control on Windows
 Install requirements.txt, set $env:MIA_DESKTOP="1" in PowerShell before launching the backend and keep the API on trusted loopback. Open Mia Core → Desktop. Each operation has a one-use 60-second review followed by a Windows prompt. No model or tool output can directly approve a request. The feature is disabled by default. When enabled, the local API exposes visible window titles to local clients.
 
-Open Calculator, Notepad, Paint, HTTPS addresses and user folders. Focus, click, move the pointer, scroll or send one navigation key to a selected window. Coordinates are client-relative. Typing supports a limited ASCII set in Notepad. Avoid unsaved or sensitive windows. Input may have irreversible effects. Hold Escape to interrupt typing.
+Open Calculator, Notepad, Paint, Task Manager, Character Map, System Information, HTTPS addresses and user folders. Focus, click, move the pointer, scroll or send one navigation key to a selected window. Coordinates are client-relative. Typing supports a limited ASCII set in Notepad. Avoid unsaved or sensitive windows. Input may have irreversible effects. Hold Escape to interrupt typing.
 
 Copy or move a supported document or image up to 32 MiB between existing folders under Desktop, Documents and Downloads. No overwrite. Undo is available in the same panel for 60 seconds and checks file identity and content. Native input adapted from OpenUltron 881ddba desktop_control.py. See third_party/OpenUltron.
 
@@ -87,3 +87,21 @@ In Mia Core → Workflows, build a capability manually or enter a goal and local
 Manual Add actions trigger enabled workflows while this tab and the local backend are running. Generated items never trigger another workflow. Runs are queued in memory and stop on errors. Closing or reloading loses pending runs. Pause or delete a workflow to stop future runs. Definitions and the last 20 run summaries use browser storage. Use one tab to avoid competing writes.
 
 Capabilities are data pipelines with up to 16 allowlisted operations, 16,000 input characters and 500 rows or 32,000 UTF-8 bytes per intermediate result. No arbitrary Python, shell commands, scheduled jobs or external sends. The sample preview checks execution, not whether the plan meets every intended use.
+
+## Extended desktop setup
+From the repository root in the Python environment run
+
+    python -m pip install -r requirements-desktop.txt
+    python -m playwright install chromium
+
+Keep the backend on trusted loopback. Desktop actions require Windows and MIA_DESKTOP=1. Use Settings → Models & API for the additional providers adapted from OpenUltron fd61f01. GLM and NVIDIA use MIA_GLM_KEY and MIA_NVIDIA_KEY or the system vault. Claude uses Anthropic. OmniRoute uses 127.0.0.1 port 20128 with optional MIA_OMNIROUTE_KEY. It may forward prompts externally. For a custom OpenAI-compatible provider configure MIA_CUSTOM_BASE with a trusted HTTPS API root including its version path and MIA_CUSTOM_KEY or a vault key. Remove old credentials before changing the destination and restart the backend. Supply a model ID manually if discovery is unsupported.
+
+### Voice and observation
+Voice → Voice identification uses the OpenUltron fd61f01 WeSpeaker adapter. Install the [WeSpeaker ResNet34 LM weights](https://huggingface.co/Wespeaker/wespeaker-voxceleb-resnet34-LM) as ~/.mia/voiceid/voxceleb_resnet34_LM.onnx. The adapter checks the upstream pinned checksum. Enroll three four-second clips. Forget voice removes the unencrypted owner.npy embedding. Keep this folder private. With a profile, only matching clips reach hands-free transcription. Clips with less than 0.8 seconds of speech are ignored. Recordings can fool similarity checks. This filter cannot authorize desktop actions. Background listening is opt-in per session and depends on browser microphone and timer policies. Closing Mia ends capture.
+
+In Mia Core → Workspace → Live observation choose a webcam or display. A blank model gives a live preview only. An installed local Ollama vision model receives periodic JPEG frames. Stop sharing with Escape or Stop capture. For webcam open-palm detection place the MediaPipe Gesture Recognizer task bundle at ~/.mia/gesture_recognizer.task. An open palm stops the camera and browser speech synthesis. No automatic model downloads.
+
+### Pilot and system tools
+Under Desktop use Monitor system for CPU, memory, disk and available battery readings. Set volume from 0 to 100 and brightness from 5 to 100 on supported displays. List up to 100 folder entries or create a folder under Desktop, Documents or Downloads. Use forward slashes.
+
+Desktop Pilot accepts up to eight reviewed commands for one window, e.g. focus | move 20 30 | click 20 30 | key Tab. Typing remains limited to Notepad. Hold Escape to interrupt before the next input. Earlier operations are not rolled back. Browser Pilot uses a fresh visible Chromium session, e.g. https://example.org | find Example | down. Use link followed by an exact link label for same-origin navigation. It returns a text excerpt and closes. Use trusted pages only. Both modes accept an optional local Ollama model to translate a goal into proposed steps. Verify coordinates, URL and commands before approval. These plans run in order without visual replanning.

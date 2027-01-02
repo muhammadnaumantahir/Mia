@@ -13,9 +13,11 @@ from mia.sps.layers.governance.modules.approval_gates.desktop import issue,consu
 from mia.sps.layers.execution.modules.action_dispatch.desktop.input import windows
 from mia.sps.layers.execution.modules.file_operations.reversible import desktop as files
 
+from mia.sps.layers.execution.modules.execution_adapters import pilot
+
 router=APIRouter(prefix="/api/desktop")
 actions=Lock()
-apps={"Calculator":"calc.exe","Notepad":"notepad.exe","Paint":"mspaint.exe"}
+apps={"Calculator":"calc.exe","Notepad":"notepad.exe","Paint":"mspaint.exe","Task Manager":"Taskmgr.exe","Character Map":"charmap.exe","System Information":"msinfo32.exe"}
 class Action(BaseModel):
     model_config=ConfigDict(frozen=True,extra="forbid")
     action:str
@@ -36,6 +38,33 @@ def prepare(a):
     op,v=a.action,a.value
     if not v.isprintable():
         raise ValueError()
+    if op in ("volume","brightness") and v.isascii() and v.isdecimal() and (5 if op=="brightness" else 0)<=int(v)<=100:
+        return Plan(a,f"Set {op} to {v}%")
+    if op=="create folder" and not files.resolve(v).exists():
+        return Plan(a,f"Create folder {v}")
+    if op=="list folder" and files.resolve(v).is_dir():
+        return Plan(a,f"List folder {v}")
+    if op in ("browser pilot","desktop pilot"):
+        script=tuple(x.strip() for x in v.split("|"))
+        if not 1<=len(script)<=8:
+            raise ValueError()
+        if op=="browser pilot":
+            prepare(Action(action="open website",value=script[0]))
+            if any(not re.fullmatch(r"(?:link .+|find .+|up|down)",x) for x in script[1:]):
+                raise ValueError()
+            return Plan(a,"Browser Pilot · "+" → ".join(script),script)
+        plans=[]
+        for line in script:
+            verb,_,arg=line.partition(" ")
+            if verb in ("click","move"):
+                x,y=map(int,arg.split())
+                step=Action(action="click" if verb=="click" else "move pointer",x=x,y=y,hwnd=a.hwnd)
+            elif verb in ("key","type","focus"):
+                step=Action(action=verb,value=arg,hwnd=a.hwnd)
+            else:
+                raise ValueError()
+            plans.append(prepare(step))
+        return Plan(a,"Desktop Pilot · "+" → ".join(p.summary for p in plans),tuple(plans))
     if op=="open app" and v in apps:
         return Plan(a,f"Open {v}")
     if op=="open folder" and files.resolve(v).is_dir():
@@ -62,7 +91,21 @@ def prepare(a):
 def perform(plan):
     a=plan.request
     op,v=a.action,a.value
-    if op=="open app":
+    if op=="desktop pilot":
+        import time
+        for item in plan.target:
+            perform(item)
+            time.sleep(.25)
+    elif op=="browser pilot":
+        return pilot.browser(plan.target)
+    elif op in ("volume","brightness"):
+        pilot.adjust(op,int(v))
+    elif op=="create folder":
+        files.resolve(v).mkdir()
+    elif op=="list folder":
+        from itertools import islice
+        return " · ".join(p.name for p in islice(files.resolve(v).iterdir(),100)) or "Empty folder"
+    elif op=="open app":
         import win32api
         subprocess.Popen([os.path.join(win32api.GetSystemDirectory(),apps[v])])
     elif op=="open folder":
@@ -87,12 +130,24 @@ def status():
     return {"enabled":available(),"windows":windows.windows() if available() else [],
             "apps":list(apps),"keys":list(windows.KEYS)}
 
+@router.get("/metrics")
+def metrics(request:Request):
+    if not available() or request.headers.get("x-mia-desktop")!="1":
+        raise HTTPException(403)
+    try:
+        return pilot.metrics()
+    except Exception:
+        raise HTTPException(503,"Install desktop dependencies.") from None
+
 @router.post("/{step}")
 def desktop(step:str,request:Request,a:Action):
     if not available() or request.headers.get("x-mia-desktop")!="1":
         raise HTTPException(403,"Desktop controls disabled.")
     try:
         if step=="review":
+            if a.action in ("browser pilot","desktop pilot") and a.destination:
+                script=pilot.propose(a.action,a.destination,a.value)
+                a=Action(action=a.action,value=script,hwnd=a.hwnd)
             plan=prepare(a)
             return {"review":issue(plan),"summary":plan.summary}
         if step not in ("cancel","approve"):
@@ -108,6 +163,8 @@ def desktop(step:str,request:Request,a:Action):
             if not available() or monotonic()-plan.created>60:
                 raise ValueError()
             undo=perform(plan)
+            if isinstance(undo,str):
+                return {"status":undo}
             return {"status":"Action dispatched","review":issue(undo) if undo else None,
                     "summary":undo.summary if undo else None}
         finally:

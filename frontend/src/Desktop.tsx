@@ -12,8 +12,37 @@ export function Desktop() {
     [pending, hold] = useState<Review>(),
     [status, say] = useState(""),
     [busy, wait] = useState(false);
+  const [watch, monitor] = useState(false),
+    [stats, report] = useState("");
+  useEffect(() => {
+    if (!watch) return;
+    const c = new AbortController();
+    async function measure() {
+      try {
+        const r = await fetch("/api/desktop/metrics", {
+          headers: { "X-Mia-Desktop": "1" },
+          signal: c.signal,
+        });
+        if (!r.ok) throw Error();
+        report(
+          Object.entries(await r.json())
+            .map(([k, v]) => k + " " + v + "%")
+            .join(" · "),
+        );
+      } catch {
+        report("Check desktop dependencies.");
+      }
+    }
+    void measure();
+    const timer = setInterval(measure, 5000);
+    return () => {
+      c.abort();
+      clearInterval(timer);
+    };
+  }, [watch]);
   const pointer = ["click", "move pointer", "scroll"].includes(action);
-  const target = pointer || ["key", "focus", "type"].includes(action);
+  const target =
+    pointer || ["key", "focus", "type", "desktop pilot"].includes(action);
   const file = ["copy", "move"].includes(action);
   async function refresh() {
     try {
@@ -65,6 +94,14 @@ export function Desktop() {
   return (
     <>
       <h2>Desktop</h2>
+      {data?.enabled && (
+        <>
+          <button onClick={() => monitor(!watch)}>
+            {watch ? "Stop monitoring" : "Monitor system"}
+          </button>
+          {watch && <p>{stats}</p>}
+        </>
+      )}
       <p role="status">{status}</p>
       {pending ? (
         <>
@@ -117,6 +154,12 @@ export function Desktop() {
                   >
                     {[
                       "open app",
+                      "desktop pilot",
+                      "browser pilot",
+                      "volume",
+                      "brightness",
+                      "create folder",
+                      "list folder",
                       "open website",
                       "open folder",
                       "copy",
@@ -158,13 +201,23 @@ export function Desktop() {
                       </select>
                     </label>
                   ) : (
-                    (!target || action === "type") && (
+                    (!target ||
+                      action === "type" ||
+                      action === "desktop pilot") && (
                       <label>
                         {action === "type"
                           ? "Text for Notepad"
-                          : action === "open website"
-                            ? "HTTPS address"
-                            : "Source"}
+                          : action === "desktop pilot"
+                            ? "Steps · focus | move 20 30 | click 20 30 | key Tab | type Hello"
+                            : action === "browser pilot"
+                              ? "HTTPS URL | link About | find Contact | down"
+                              : action === "volume"
+                                ? "Volume 0–100"
+                                : action === "brightness"
+                                  ? "Brightness 5–100"
+                                  : action === "open website"
+                                    ? "HTTPS address"
+                                    : "Source"}
                         <input
                           name="value"
                           required
@@ -172,6 +225,16 @@ export function Desktop() {
                         />
                       </label>
                     )
+                  )}
+                  {action.endsWith("pilot") && (
+                    <label>
+                      Optional local Ollama model · use the field above as a
+                      goal
+                      <input
+                        name="destination"
+                        placeholder="Blank for manual steps"
+                      />
+                    </label>
                   )}
                   {file && (
                     <label>

@@ -1,3 +1,4 @@
+import { Observe } from "./Sensors";
 import { Workflows, type Engine } from "./Workflows";
 import { Handoff, type Board } from "./Handoff";
 import { Studio } from "./Studio";
@@ -212,6 +213,7 @@ export function Core({
         <>
           <Desk review={review} />
           <Vision />
+          <Observe />
         </>
       ) : tab === "Text skills" ? (
         <Lab key={tab} tab={tab} />

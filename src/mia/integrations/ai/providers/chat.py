@@ -1,4 +1,4 @@
-"""Fixed provider destinations and wire formats."""
+"""Provider destinations adapted from OpenUltron fd61f01 ultron_brain.py (Apache-2.0, third_party/OpenUltron) and wire formats."""
 from mia.platform.security.secret_store import vault
 import os
 from fastapi import HTTPException
@@ -13,11 +13,22 @@ BASE = {
     "anthropic":"https://api.anthropic.com/v1",
     "mistral":"https://api.mistral.ai/v1",
     "deepseek":"https://api.deepseek.com/v1",
+    "glm":"https://api.z.ai/api/paas/v4",
+    "nvidia":"https://integrate.api.nvidia.com/v1",
+    "omniroute":"http://127.0.0.1:20128/v1",
+    "custom":os.getenv("MIA_CUSTOM_BASE","").rstrip("/"),
 }
 LOCAL = {"ollama","colibri"}
 
 def headers(provider):
     if provider in LOCAL:
+        return {}
+    if provider=="custom":
+        from urllib.parse import urlsplit
+        url=urlsplit(BASE[provider])
+        if url.scheme!="https" or not url.hostname or url.username is not None or url.query or url.fragment or "\\" in BASE[provider]:
+            raise HTTPException(503,"Set MIA_CUSTOM_BASE to a trusted HTTPS API base.")
+    if provider=="omniroute" and not os.getenv("MIA_OMNIROUTE_KEY"):
         return {}
     key=os.getenv(f"MIA_{provider.upper()}_KEY") or vault(provider)
     if not key:

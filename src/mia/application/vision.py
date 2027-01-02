@@ -44,3 +44,32 @@ def render(doc:Document):
             return {"pages":len(source),"image":"data:image/jpeg;base64,"+base64.b64encode(buf.getvalue()).decode()}
     except Exception:
         raise HTTPException(422,"Choose a valid PDF page (maximum 200 pages).") from None
+
+from functools import lru_cache
+from pathlib import Path
+
+
+@lru_cache(maxsize=1)
+def gesture_engine():
+    import mediapipe as mp
+    vision=mp.tasks.vision
+    model=Path.home()/".mia"/"gesture_recognizer.task"
+    return vision.GestureRecognizer.create_from_options(
+        vision.GestureRecognizerOptions(base_options=mp.tasks.BaseOptions(model_asset_path=str(model))))
+
+
+@router.post("/api/gesture")
+def gesture(frame:Frame):
+    try:
+        import mediapipe as mp
+        import numpy as np
+        from PIL import Image
+        with Image.open(io.BytesIO(base64.b64decode(frame.image.split(",")[-1],validate=True))) as image:
+            if image.width*image.height>2000000:
+                raise ValueError()
+            rgb=mp.Image(image_format=mp.ImageFormat.SRGB,data=np.array(image.convert("RGB")))
+        with pdf_lock:
+            hands=gesture_engine().recognize(rgb).gestures
+        return {"palm":any(hand and hand[0].category_name=="Open_Palm" and hand[0].score>=.75 for hand in hands)}
+    except Exception:
+        raise HTTPException(503,"Check MediaPipe and local gesture model.") from None
