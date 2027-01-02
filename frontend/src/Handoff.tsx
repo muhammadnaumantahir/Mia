@@ -5,6 +5,7 @@ import { operations } from "./sps/evolution/text";
 import { plan, type Item, type Target } from "./sps/evolution/handoff";
 
 export type Board = {
+  trigger: (source: "Tasks" | "Notes", text: string) => void;
   Tasks: Item[];
   Notes: Item[];
   saveTasks: (items: Item[]) => void;

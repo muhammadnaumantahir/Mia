@@ -123,3 +123,6 @@ app.include_router(studio_router)
 
 from mia.sps.runtime.priority import router as priority_router
 app.include_router(priority_router)
+
+from mia.sps.runtime.workflows import router as workflow_router
+app.include_router(workflow_router)

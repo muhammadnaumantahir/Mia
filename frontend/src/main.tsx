@@ -1,3 +1,4 @@
+import { useWorkflows } from "./Workflows";
 import type { Item } from "./sps/evolution/handoff";
 import { Agenda } from "./Agenda";
 import { knowledge } from "./Knowledge";
@@ -29,7 +30,15 @@ type Msg = { role: "user" | "assistant"; content: string };
 function Mia() {
   const [Tasks, saveTasks] = useSaved<Item[]>("Tasks", []);
   const [Notes, saveNotes] = useSaved<Item[]>("Notes", []);
-  const board = { Tasks, Notes, saveTasks, saveNotes, review };
+  const engine = useWorkflows(saveTasks, saveNotes);
+  const board = {
+    trigger: engine.trigger,
+    Tasks,
+    Notes,
+    saveTasks,
+    saveNotes,
+    review,
+  };
   const [chats, set] = useSaved<Msg[][]>("history", []),
     [id, select] = useState(-1);
   const [draft, edit] = useState(""),
@@ -332,7 +341,7 @@ function Mia() {
               <HandsFree provider={provider} model={model} />
             </>
           ) : page === "Mia Core" ? (
-            <Core review={review} />
+            <Core engine={engine} review={review} />
           ) : page === "Settings" ? (
             <>
               <h2>General</h2>

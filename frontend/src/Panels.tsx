@@ -1,3 +1,4 @@
+import { Workflows, type Engine } from "./Workflows";
 import { Handoff, type Board } from "./Handoff";
 import { Studio } from "./Studio";
 import { Desktop } from "./Desktop";
@@ -123,6 +124,7 @@ export function Workspace({ board }: { board: Board }) {
               { id: crypto.randomUUID(), title: title.trim(), done: false },
               ...rows,
             ]);
+            board.trigger("Notes", title.trim());
             type("");
           }
         }}
@@ -169,7 +171,13 @@ function Tree({ nodes }: { nodes: Branch[] }) {
     </ul>
   );
 }
-export function Core({ review }: { review: (s: string) => void }) {
+export function Core({
+  engine,
+  review,
+}: {
+  engine: Engine;
+  review: (s: string) => void;
+}) {
   const [filter, search] = useState("");
   const [tab, show] = useState("Capabilities");
   return (
@@ -180,6 +188,7 @@ export function Core({ review }: { review: (s: string) => void }) {
           "Desktop",
           "Knowledge",
           "Developer",
+          "Workflows",
           "Capabilities",
           "Code graph",
           "Evolution",
@@ -191,7 +200,9 @@ export function Core({ review }: { review: (s: string) => void }) {
           </button>
         ))}
       </nav>
-      {tab === "Developer" ? (
+      {tab === "Workflows" ? (
+        <Workflows engine={engine} />
+      ) : tab === "Developer" ? (
         <Studio />
       ) : tab === "Desktop" ? (
         <Desktop />

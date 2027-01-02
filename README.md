@@ -76,3 +76,14 @@ Run `node --test tests/composition.mjs` with Node 24 from the repository root.
 
 ## Using text across screens
 In Notes, expand Use text. In Tasks, open Edit or share → Use text. Optionally choose a saved skill and check the preview. Each nonblank note line becomes a task, skipping repeated lines and matching open titles. A batch can add up to 100 tasks with up to 500 characters each. A task can be copied to a note. Either screen can append text to a chat draft. Nothing is sent automatically.
+
+## Workflows
+In Mia Core → Workflows, build a capability manually or enter a goal and local Ollama model. Only the goal and operation instructions go to the model. Mia validates the proposed steps and retries once if the plan is malformed. Review the operations and run a preview with representative input. Save a manual capability for reuse, or choose a trigger and approve automatic local writes. Load restores a definition. Append steps copies a saved sequence into the current one. Save changes under another name.
+
+- For a checklist, choose New note → create tasks and use lines, trim, unique. Add a multiline note in Notes. Each new line becomes an undated task unless already open.
+- For a calculation, use field with argument price followed by sum. Try [{"price":12},{"price":3.5}] as input.
+- For reading batches, use chunks with argument 100 and prefix with argument Read followed by a space. Chunking reuses the OpenUltron 881ddba implementation in Mia's knowledge layer.
+
+Manual Add actions trigger enabled workflows while this tab and the local backend are running. Generated items never trigger another workflow. Runs are queued in memory and stop on errors. Closing or reloading loses pending runs. Pause or delete a workflow to stop future runs. Definitions and the last 20 run summaries use browser storage. Use one tab to avoid competing writes.
+
+Capabilities are data pipelines with up to 16 allowlisted operations, 16,000 input characters and 500 rows or 32,000 UTF-8 bytes per intermediate result. No arbitrary Python, shell commands, scheduled jobs or external sends. The sample preview checks execution, not whether the plan meets every intended use.

@@ -120,6 +120,7 @@ export function Agenda({ visible, board }: { visible: boolean; board: Board }) {
                 },
                 ...tasks,
               ]);
+              board.trigger("Tasks", title.trim());
               type("");
               date("");
               set(Date.now());
